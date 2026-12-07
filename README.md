@@ -25,7 +25,9 @@
 
 ### 1.2 校验并安装原版 pstack 与 Dream
 
-在解压后的 ZIP 根目录执行：
+先确认当前宿主实际发现技能的目录。下文 `~/.agents/skills` 为默认示例；使用其他目录时，安装与 `setup.py` 均传入相同的 `--skills-dir`，日常命令也使用实际安装路径。已有原版 pstack 时先核对其来源和可调用性，不为自动激活另装同名副本。
+
+在解压后的 ZIP 根目录执行；目标目录不同于默认值时，在两条安装命令后追加 `--skills-dir "<host-skills-dir>"`：
 
 ```bash
 python3 scripts/verify.py
@@ -40,6 +42,53 @@ python3 scripts/install.py
 - 若返回 `PARTIAL`，必须完成已有不同版本的真实兼容性验证；不能仅凭名称相同宣布 `ACTIVE`。
 
 本包不负责修改已安装技能版本。若检测到旧版 `dream-engine`，保留旧版，先输出版本对比、影响范围和升级申请，获批准后再按宿主原生技能管理机制执行替换并回归；不要绕过安装器强行覆盖。
+
+#### 1.2.1 按宿主启用 pstack 日常工程流程
+
+安装与启用包含本节的日常任务路由配置。由执行安装的 AGENT 将下面的激活条款合并到**当前宿主已生效的原生规范入口**，使后续开发任务无需用户重复输入 `/poteto-mode`。`install.py` 仅安装技能文件，`setup.py` 仅初始化 Dream 数据，两者不会写入激活条款。日常激活与 Dream 定时反思分别验收。
+
+先识别宿主、版本、规则作用域和实际安装目录，再选择入口。只配置当前宿主，不遍历修改其他宿主。沿用已有统一规范正本及引用关系，不复制、迁移业务规则，不新增第二套规范目录。若既有统一入口已包含等效策略，直接复用；若需宿主适配，仅补充该宿主的加载和调用方式。遵守原生规范的编辑权限和共享范围，不将安装授权扩展为任意改写公共规则。
+
+| 安装宿主 | 自动加载入口 | pstack 的使用方式 |
+|---|---|---|
+| Codex | 当前生效的 `AGENTS.md` 加载链。核对 `CODEX_HOME`、`AGENTS.override.md` 和项目层级，避免写入被覆盖或未加载的文件 | 使用宿主已登记的技能名称与原生入口；没有可用的程序化调用入口时，按规则读取实际安装的 `poteto-mode/SKILL.md`。不把 `$技能名` 当成 shell 命令 |
+| Cursor | 已有 User Rules 或当前项目中始终加载的 `.cursor/rules/*.mdc`。使用项目规则时核对 `alwaysApply: true` | 使用已安装插件或技能的原生入口；需要持续使用时可使用宿主提供的 Custom Mode，但不能将只对当前对话生效的模式当成全局激活 |
+| Claude Code | 当前版本实际加载的 `CLAUDE.md`、原生 rules，或已启用支持的 `AGENTS.md`。已有统一正本时沿用其原生引用，不能假定所有版本都自动读取 `AGENTS.md` | 先读原版 [Claude Code 适配文档](vendor/pstack/docs/harness/claude-code.md)。其约定是用 `Read` 读取技能再执行，多数 pstack 技能不能由 `Skill` 工具调用。插件安装时用户显式命令为 `/pstack:poteto-mode`；文件安装以实际登记名为准 |
+| 豆包、WorkBuddy、ZCode 及其他宿主 | 通过该宿主实际能力确认持久指令或项目规范入口，不猜测文件名、规则目录或注册 API | 支持原生技能调用则按其契约调用，否则仅在宿主允许时读取原版文件。没有持久加载入口时，只能当前会话使用，自动激活标记 `BLOCKED` |
+
+定位已安装的原版 pstack 根目录，确认其中的 `skills/poteto-mode/SKILL.md` 和相对引用均可读取。本包默认根目录为 `~/.agents/skills/.pstack-upstream/`；原生插件安装以宿主返回的位置为准。保留上游 `disable-model-invocation` 等元数据，不通过修改原版技能来强行开启隐式调用。自动路由来自宿主加载的规范条款，不是宿主凭技能描述自行猜测。若宿主禁止读取或调用，则报告该能力不可用。
+
+将以下条款按实际路径和宿主适配方式写入选定入口。以 `pstack 日常工程流程` 章节识别并更新已有条款，不重复追加，不覆盖其他内容。
+
+##### pstack 日常工程流程
+
+收到开发任务后，先读取当前生效的项目规范，再判断任务类型、目标、影响范围和验收标准。单点文案、明确的机械替换等简单任务可直接完成并做相称验证；涉及行为变化、设计取舍、多模块影响或根因不明的任务，读取已安装原版 `skills/poteto-mode/SKILL.md`，再按下表路由。
+
+| 任务类型 | 原版入口 | 类型 |
+|---|---|---|
+| 问题调查 | `skills/poteto-mode/playbooks/investigation.md` | Playbook |
+| 技术设计 | `skills/architect/SKILL.md`；需要通过实验验证取舍时再读 `skills/poteto-mode/playbooks/prototype.md` | Skill，按需使用 Prototype Playbook |
+| 功能开发 | `skills/poteto-mode/playbooks/feature.md` | Playbook |
+| Bug 修复 | `skills/poteto-mode/playbooks/bug-fix.md` | Playbook |
+| 重构 | `skills/poteto-mode/playbooks/refactoring.md` | Playbook |
+| 性能优化 | `skills/poteto-mode/playbooks/perf-issue.md` | Playbook |
+| PR 审查 | `skills/interrogate/SKILL.md` | Skill |
+
+表中路径相对于已定位的原版 pstack 根目录。其他任务按 `poteto-mode` 的原版路由处理，不另编一套流程。
+
+1. 遵循用户当前任务范围、宿主权限及项目原有业务、架构和技术规范。激活 pstack 不扩大写入、发布、部署或对外发送权限。
+2. 涉及修改时，优先根因修复和最小必要变更。验证应提供实际命令、结果或产物证据，区分已验证、推断和未验证。
+3. 只读调查、方案讨论和 PR 审查不修改项目代码，不自动进入实现、提交或 PR 发布。确需运行实验时遵守当前授权，在隔离临时目录生成可丢弃产物，不改生产源码；明确禁止任何写入时不运行写入型实验。
+4. 简单机械修改可跳过复杂的多 Agent 流程。非简单任务按原版流程及宿主能力执行；原版工具、模型或代理类型不可用时，仅使用已验证的宿主等价能力，说明降级及未完成步骤。缺少关键能力时报告阻断，不冒充完成多模型审查。
+5. 保留现有 AGENT 规范体系，不复制或迁移规则。优先遵循对应宿主适配约定；宿主支持且允许原生 Skill 调用时使用原生入口，否则按允许的方式读取原版文件。不得虚构工具、模型或验证结果。
+
+##### 自动激活验收
+
+回读原生规则入口，确认条款只出现一次、原有内容保留、安装路径有效。按宿主要求重载规则或开启新会话，在隔离样例项目中验证：不点名 pstack 的非简单开发请求会加载 `poteto-mode` 并选对入口；只读调查不改项目文件；简单机械任务不强制展开多 Agent 流程。记录实际加载的规则源、技能路径、所选入口和文件差异。重复安装后复查条款未重复。
+
+只有实际加载与路由均通过才报告日常自动激活 `PASS`。只写入规则、只读到技能文件或仅在安装会话里执行成功，均不足以证明后续会话自动激活，应标记 `UNVERIFIED`。缺少持久入口或必要访问权限则标记 `BLOCKED`。这不替代第 1.7 节的 Dream 调度、隔离和消息投递验收。
+
+宿主依据：[Codex 指令加载](https://developers.openai.com/codex/guides/agents-md/)、[Cursor 规则](https://cursor.com/docs/context/rules)、[Claude Code 规则加载](https://code.claude.com/docs/en/memory)与[技能调用控制](https://code.claude.com/docs/en/skills)。安装时以当前宿主版本、实际工具契约和加载结果核对这些入口。
 
 ### 1.3 初始化独立运行空间
 
