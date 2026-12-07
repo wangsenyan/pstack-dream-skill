@@ -15,7 +15,7 @@
   "schedule": {
     "provider": "host-native",
     "timezone": "host",
-    "dream_at": "00:00",
+    "dream_at": "05:00",
     "report_at": "07:00"
   },
   "channel": {
