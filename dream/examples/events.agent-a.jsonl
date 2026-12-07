@@ -1,0 +1,2 @@
+{"id":"event001","agent_id":"codex","summary":"User corrected an old button left in the UI after a replacement.","source_ref":"host-task:sample-001"}
+{"id":"event002","agent_id":"codex","summary":"Sandbox experiment suggested a regression assertion; independent host verification remains pending.","source_ref":"sandbox-test:sample-001"}

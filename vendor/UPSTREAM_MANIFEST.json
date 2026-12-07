@@ -1,0 +1,810 @@
+{
+  "upstream": "https://github.com/cursor/plugins/tree/main/pstack",
+  "commit": "ab87fbc2134ca71833bfb23e44ac4cb398960053",
+  "tree": "defc4895e1ba72b7192d051a9560ee9d0c6ad363",
+  "included_files": 200,
+  "included_bytes": 3635376,
+  "omitted": "skills/statechart/scripts/test/ only",
+  "files": {
+    "skills/no-prose/SKILL.md": {
+      "sha": "fb8360ac759260d643a7e66bfb97d9ed2b7d07b4",
+      "size": 4332
+    },
+    "skills/poteto-help/references/prompting.md": {
+      "sha": "6b72b2e6081fdb78a3261bd77cf7334596d1ee20",
+      "size": 3166
+    },
+    "skills/poteto-help/references/recipes.md": {
+      "sha": "e2cebc3e0fb86c4b56c5590421b2398a614a67df",
+      "size": 3860
+    },
+    "skills/poteto-help/SKILL.md": {
+      "sha": "62d7b73db5306800761025fd969cac52354ac6b6",
+      "size": 15960
+    },
+    "skills/poteto-mode/playbooks/authoring-a-skill.md": {
+      "sha": "8c5a55a44f5e95bba92f652da0ac87e941c49538",
+      "size": 831
+    },
+    "skills/poteto-mode/playbooks/autonomous-run.md": {
+      "sha": "853f9ecad2531610c4df1d8caf3621cb29240d6d",
+      "size": 1977
+    },
+    "skills/poteto-mode/playbooks/autopilot-full.md": {
+      "sha": "be91d5ac4108da00f1a9626d7af9892b2a2361eb",
+      "size": 6832
+    },
+    "skills/poteto-mode/playbooks/autopilot-stack.md": {
+      "sha": "2cca41205ce59089b2a61f9691e0f46c572a0e04",
+      "size": 854
+    },
+    "skills/poteto-mode/playbooks/babysit.md": {
+      "sha": "0685ac21d6a88edbc77d53dd2e5576ea2e3e6f8a",
+      "size": 1798
+    },
+    "skills/poteto-mode/playbooks/bug-fix.md": {
+      "sha": "0e9e734ed6e940a7ac512befb73f03bb7e6a150c",
+      "size": 2347
+    },
+    "skills/poteto-mode/playbooks/eval.md": {
+      "sha": "89d25f58f342bdb36bff2d5921925463b30c22ae",
+      "size": 4185
+    },
+    "skills/poteto-mode/playbooks/feature.md": {
+      "sha": "27d76a56eb074ed1d8910b289b318d1aa0b80c0a",
+      "size": 2800
+    },
+    "skills/poteto-mode/playbooks/hillclimb.md": {
+      "sha": "dbcff8f923eab39976bb2e34b89b328d4385e825",
+      "size": 4466
+    },
+    "skills/poteto-mode/playbooks/investigation.md": {
+      "sha": "854d56f69388e24d0d9262cb6b545e1484873ca1",
+      "size": 920
+    },
+    "skills/poteto-mode/playbooks/multi-phase-plan.md": {
+      "sha": "8ddcfc7aec9ab5fc5962b1037d58880e09ca7307",
+      "size": 1539
+    },
+    "skills/poteto-mode/playbooks/opening-a-pr.md": {
+      "sha": "e7367ed4cc37c48caafcc1b20d1a66146e22976c",
+      "size": 845
+    },
+    "skills/poteto-mode/playbooks/pause-safely.md": {
+      "sha": "9d1c5f8303976fff40de099f7f28185909430c11",
+      "size": 1135
+    },
+    "skills/poteto-mode/playbooks/perf-issue.md": {
+      "sha": "f5264c29516b7c6b63369369f58e07c8db5c0773",
+      "size": 1539
+    },
+    "skills/poteto-mode/playbooks/prototype.md": {
+      "sha": "18bedc7e9249d180f9198d5b4b13e3817d41d281",
+      "size": 2161
+    },
+    "skills/poteto-mode/playbooks/refactoring.md": {
+      "sha": "d4db06bb057f7b8a7df68d90896d9078a0656938",
+      "size": 3243
+    },
+    "skills/poteto-mode/playbooks/runtime-forensics.md": {
+      "sha": "8364ce4f1e7b0fd006f06c4bd0f70f68a902cdaf",
+      "size": 1287
+    },
+    "skills/poteto-mode/playbooks/session-pickup.md": {
+      "sha": "fcde2b226265e3597b9ca8681864aa7e0868e464",
+      "size": 1755
+    },
+    "skills/poteto-mode/playbooks/shipping.md": {
+      "sha": "8f7e7b9ffbfce6eb81bd0a5eb363a086188d4223",
+      "size": 4428
+    },
+    "skills/poteto-mode/playbooks/trace-forensics.md": {
+      "sha": "2aec6f16451cc939348ac65fb90aaa77d431cefa",
+      "size": 1840
+    },
+    "skills/poteto-mode/playbooks/visual-parity.md": {
+      "sha": "248830ec74a593fc22143a842026388f92f1b9f4",
+      "size": 1197
+    },
+    "skills/poteto-mode/playbooks/worktree-cleanup.md": {
+      "sha": "5ea9079b61ffc258aa713eb571eda7c2932bd81c",
+      "size": 2920
+    },
+    "skills/poteto-mode/references/bugbot-triage.md": {
+      "sha": "b2fc7d35712783707607cf2f39752885c8d5105c",
+      "size": 9629
+    },
+    "skills/poteto-mode/scripts/bootstrap.ts": {
+      "sha": "d9c63e2007449a80000abe75ecaf7f2a0bd5826b",
+      "size": 1737
+    },
+    "skills/poteto-mode/scripts/bun.lock": {
+      "sha": "65f0c662f300a0f72b319ca93ea18f56219c2581",
+      "size": 6679
+    },
+    "skills/poteto-mode/scripts/package.json": {
+      "sha": "b79dbf4b5cc4b42de781d70899545de0e83da2c1",
+      "size": 347
+    },
+    "skills/poteto-mode/scripts/watch-pr/cli.test.ts": {
+      "sha": "0656b413e6c180858ca42981105944c45caf9dca",
+      "size": 6161
+    },
+    "skills/poteto-mode/scripts/watch-pr/cli.ts": {
+      "sha": "ec8a2f27c5ac24866b699e6395e7d1f32e595068",
+      "size": 6983
+    },
+    "skills/poteto-mode/scripts/watch-pr/fakes.test-helper.ts": {
+      "sha": "84ccf596b01e03e7fb77e73ea82ec3b1738026ad",
+      "size": 3357
+    },
+    "skills/poteto-mode/scripts/watch-pr/github.test.ts": {
+      "sha": "4e58938389bb8ac6f3728aea65c56e30ed047a5e",
+      "size": 16206
+    },
+    "skills/poteto-mode/scripts/watch-pr/github.ts": {
+      "sha": "123a33b19f807cff4c641fff3d44f9a02ba449e0",
+      "size": 25642
+    },
+    "skills/poteto-mode/scripts/watch-pr/policy.test.ts": {
+      "sha": "966b7536754602e2550bf7245eed2124af623b76",
+      "size": 14759
+    },
+    "skills/poteto-mode/scripts/watch-pr/policy.ts": {
+      "sha": "8179f2d8ba5bf675feb3b1449161360827031518",
+      "size": 25407
+    },
+    "skills/poteto-mode/scripts/watch-pr/render.ts": {
+      "sha": "0e935839357335f24ab1bbc193d761495646ea99",
+      "size": 7083
+    },
+    "skills/poteto-mode/scripts/watch-pr/tsconfig.json": {
+      "sha": "477af90b05cbd24fcf974fd73cf331d5ac7379cc",
+      "size": 270
+    },
+    "skills/poteto-mode/scripts/watch-pr/types.compile.ts": {
+      "sha": "1b53279c7f3e5da55703ed17d6ad0616254c5751",
+      "size": 2258
+    },
+    "skills/poteto-mode/scripts/watch-pr/types.ts": {
+      "sha": "60b9abcac983fc0a4319428c1be145dc110a8cc5",
+      "size": 12688
+    },
+    "skills/poteto-mode/scripts/watch-pr/watch-pr": {
+      "sha": "99807d577c3b006cfe6ee9e149cf2914bfd4afd6",
+      "size": 211
+    },
+    "skills/poteto-mode/scripts/worktree-audit.sh": {
+      "sha": "47e08919d7b08c32923a7bdaaa70b17ca708f5f6",
+      "size": 6317
+    },
+    "skills/poteto-mode/SKILL.md": {
+      "sha": "82a1941713eb18905b93f7c5b2004664f6722898",
+      "size": 11238
+    },
+    "skills/poteto-mode/worker.md": {
+      "sha": "213fd63a4a03acf6ddb8a72429f6032b31f9b746",
+      "size": 1352
+    },
+    "skills/principle-attack-the-premise/SKILL.md": {
+      "sha": "5ee25b02e701ca3e304122248a412d2372ab097c",
+      "size": 958
+    },
+    "skills/principle-boundary-discipline/SKILL.md": {
+      "sha": "95b2209ce7d15ddbca7c2bf6ef3626ffdc8d595e",
+      "size": 911
+    },
+    "skills/principle-build-the-lever/SKILL.md": {
+      "sha": "8f9b5a931b10839ad5ef71ce43d5411c2c7a1f6b",
+      "size": 1127
+    },
+    "skills/principle-encode-lessons-in-structure/SKILL.md": {
+      "sha": "4a96f77fe70e36cb030f9c5efa142f66877bf58a",
+      "size": 558
+    },
+    "skills/principle-exhaust-the-design-space/SKILL.md": {
+      "sha": "395a0839126bb231430a9c9da02ebab5422557d5",
+      "size": 395
+    },
+    "skills/principle-experience-first/SKILL.md": {
+      "sha": "5ea51741302cf3af4cc0b90ec70815bd3208dbf2",
+      "size": 1184
+    },
+    "skills/principle-explain-the-number/SKILL.md": {
+      "sha": "7ff00fcf8805872cfb500308ed2bdf5fdd5d6b8b",
+      "size": 1200
+    },
+    "skills/principle-fix-root-causes/SKILL.md": {
+      "sha": "b5e41168eb5944f583cf1d225e39552a48473dfe",
+      "size": 1060
+    },
+    "skills/principle-foundational-thinking/SKILL.md": {
+      "sha": "4571b23e34a5037d44c152d966e37650450c9724",
+      "size": 807
+    },
+    "skills/principle-guard-the-context-window/SKILL.md": {
+      "sha": "0a1d3cfcf4539fe048887174000fecbf2fa40e81",
+      "size": 519
+    },
+    "skills/principle-laziness-protocol/SKILL.md": {
+      "sha": "016c3c7c8dfffd995c1a02135a62248e6625879b",
+      "size": 552
+    },
+    "skills/principle-make-operations-idempotent/SKILL.md": {
+      "sha": "7c61fe4b203bfae1de7db570af4c57fd0ba0a3d3",
+      "size": 1052
+    },
+    "skills/principle-migrate-callers-then-delete-legacy-apis/SKILL.md": {
+      "sha": "57ddd7b27d06ba4ee9e2d3811880476a18b88df6",
+      "size": 637
+    },
+    "skills/principle-minimize-reader-load/SKILL.md": {
+      "sha": "19dd4876d6e92c04caa2729d37ac87ac126d20ed",
+      "size": 1004
+    },
+    "skills/principle-model-the-domain/SKILL.md": {
+      "sha": "88ba012f47bd51b2db0758c657610d56f871e1ba",
+      "size": 1035
+    },
+    "skills/principle-never-block-on-the-human/SKILL.md": {
+      "sha": "4f59bdc69f79d536b30b0014a563ed3be05b8b62",
+      "size": 910
+    },
+    "skills/principle-outcome-oriented-execution/SKILL.md": {
+      "sha": "c49be0bc74783f0dee013101365ae09b2abb48a2",
+      "size": 1078
+    },
+    "skills/principle-prove-it-works/SKILL.md": {
+      "sha": "1c293b3c3ad0f7cb021858b17e7588d30a0a1acb",
+      "size": 768
+    },
+    "skills/principle-redesign-from-first-principles/SKILL.md": {
+      "sha": "5ca5246cbb0fa08884ce17b0d22c117ae1ad67b8",
+      "size": 758
+    },
+    "skills/principle-separate-before-serializing-shared-state/SKILL.md": {
+      "sha": "6a4c3b876b694097a12003996588f557d2b55d0e",
+      "size": 947
+    },
+    "skills/principle-sequence-verifiable-units/SKILL.md": {
+      "sha": "3998185a29f287f6f30f0909c98ac4e2af5ddb97",
+      "size": 883
+    },
+    "skills/principle-subtract-before-you-add/SKILL.md": {
+      "sha": "b8740ba6f06922d8e7ef3b23f9fb16e0fc4a876f",
+      "size": 909
+    },
+    "skills/principle-test-behavior-not-implementation/SKILL.md": {
+      "sha": "094b9427aa64294afd64d83e9495a5ee303631e0",
+      "size": 1408
+    },
+    "skills/principle-type-system-discipline/SKILL.md": {
+      "sha": "852aab0340246c0d0dfd59ea6be962ce40a31272",
+      "size": 1036
+    },
+    "skills/recall/SKILL.md": {
+      "sha": "a4ce69d2516715d7205867072d3e00d399fb3419",
+      "size": 5176
+    },
+    "skills/reflect/SKILL.md": {
+      "sha": "e7bcc3aa18174a4103fdafdf947c8098cc0d8e16",
+      "size": 1396
+    },
+    "skills/reframe/SKILL.md": {
+      "sha": "57a219851a939cfb1ee46ed74b20a5196a983539",
+      "size": 1330
+    },
+    "skills/setup-pstack/SKILL.md": {
+      "sha": "7358536071ed21b257da26adc1aec452c3d46466",
+      "size": 8751
+    },
+    "skills/sharpen/SKILL.md": {
+      "sha": "2a03402b704012a626e9351b4db9c05cfd3afd20",
+      "size": 816
+    },
+    "skills/show-me-your-work/references/decision-log-template.tsv": {
+      "sha": "db220376ecb8c582a6a4f6575a8f26469603a38d",
+      "size": 38
+    },
+    "skills/show-me-your-work/scripts/log.sh": {
+      "sha": "052e53b7e1090579eaec1d3d59f7a1cd2f2e452a",
+      "size": 1377
+    },
+    "skills/show-me-your-work/SKILL.md": {
+      "sha": "bf64d5de06efce56152c4a6030a084213c69b228",
+      "size": 6522
+    },
+    "skills/statechart/references/render.md": {
+      "sha": "e7174ac7f68659caa1a0934010e4185d2f8af257",
+      "size": 8525
+    },
+    "skills/statechart/scripts/backends/cfg.ts": {
+      "sha": "dec8b2f6671f2d110cd880f7af8d2c714cdf23a3",
+      "size": 1230
+    },
+    "skills/statechart/scripts/backends/mermaid.ts": {
+      "sha": "21ad39cb1efe72e4507df5c7599f32596612545f",
+      "size": 9170
+    },
+    "skills/statechart/scripts/backends/plain-text.ts": {
+      "sha": "1ece33e8c45995493e84bc948ad613fce15481ab",
+      "size": 2343
+    },
+    "skills/statechart/scripts/backends/report.ts": {
+      "sha": "62e2a853375a1141491ef54fed8fd0d81a1bcd3c",
+      "size": 7060
+    },
+    "skills/statechart/scripts/frontends/config.ts": {
+      "sha": "4f6ade5a9a74c8e74a58125dc7a5d035ea2ca36b",
+      "size": 10698
+    },
+    "skills/statechart/scripts/frontends/dot.ts": {
+      "sha": "09d5481e70d9cf911dc16ddf655c91c197ff1fac",
+      "size": 2596
+    },
+    "skills/statechart/scripts/frontends/marks.ts": {
+      "sha": "9b1eda59f12861b8fb981d6046741417cd1be667",
+      "size": 3257
+    },
+    "skills/statechart/scripts/frontends/messages.ts": {
+      "sha": "e835b065e775a1b822eede5b1515d0401ce8356b",
+      "size": 1842
+    },
+    "skills/statechart/scripts/frontends/spec.ts": {
+      "sha": "3fbe34f1a6b344c56cfd5afba3b90fe9a397c405",
+      "size": 4198
+    },
+    "skills/statechart/scripts/frontends/trace.ts": {
+      "sha": "43387c12b314c343d7a046de2fd095a3950b0026",
+      "size": 988
+    },
+    "skills/statechart/scripts/frontends/value.ts": {
+      "sha": "d73ddec9ee3fa6077c644625002707a96d0938a1",
+      "size": 4757
+    },
+    "skills/statechart/scripts/frontends/verdict.ts": {
+      "sha": "4f2ddd925332773b68918c40e62fc79a3a32571b",
+      "size": 1756
+    },
+    "skills/statechart/scripts/frontends/view.ts": {
+      "sha": "ed8a1b5f9f0b4104a901a966bdfd66f13102d5ce",
+      "size": 4354
+    },
+    "skills/statechart/scripts/ir.ts": {
+      "sha": "80fd403fe3c231b0986f239ba8c74a60b52c05f7",
+      "size": 15141
+    },
+    "skills/statechart/scripts/janitor.ts": {
+      "sha": "5e69fb316c9e6bd4bc1de68781b43c345381188b",
+      "size": 549
+    },
+    "skills/statechart/scripts/kill.ts": {
+      "sha": "014d7c35049a8786359264cb4489c0c5e0a7ff1d",
+      "size": 421
+    },
+    "skills/statechart/scripts/lean/backends/lemma-chart.ts": {
+      "sha": "119d1b509f36c4a71831c12b1b3f9427bfb70b36",
+      "size": 9134
+    },
+    "skills/statechart/scripts/lean/backends/mermaid.ts": {
+      "sha": "2e1b8cf4378c1957128b2f4e50c2df5e59eac07b",
+      "size": 6277
+    },
+    "skills/statechart/scripts/lean/backends/proof-chart.ts": {
+      "sha": "d29ab5c701fed5f6333929e673773701dfe98396",
+      "size": 17670
+    },
+    "skills/statechart/scripts/lean/backends/report.ts": {
+      "sha": "338bfdd981710126a8c241b28d774451d5e9a1fb",
+      "size": 8016
+    },
+    "skills/statechart/scripts/lean/Extract.lean": {
+      "sha": "50927e7fd6a96a74e28ebca93eca47d37c099e8d",
+      "size": 58389
+    },
+    "skills/statechart/scripts/lean/frontends/facts.ts": {
+      "sha": "bc926dc4df2e532a4612fd13622a5735e6d95541",
+      "size": 8850
+    },
+    "skills/statechart/scripts/lean/frontends/view.ts": {
+      "sha": "3789ad7c181b381ec6726ea12be261ed58e06d61",
+      "size": 7340
+    },
+    "skills/statechart/scripts/lean/ir.ts": {
+      "sha": "8fb9e1c6acbca4dd9e7281e5cdfd4a194633003d",
+      "size": 13983
+    },
+    "skills/statechart/scripts/lean/passes/attribute.ts": {
+      "sha": "6df20d03cd2c3e676615dd70eaf6c21888e78777",
+      "size": 4921
+    },
+    "skills/statechart/scripts/lean/passes/blocks.ts": {
+      "sha": "85c29432099ed35b3bef8c041b4f419b782e37ae",
+      "size": 853
+    },
+    "skills/statechart/scripts/lean/passes/budget.ts": {
+      "sha": "baad0230718c212f33410ea437119ab22838d471",
+      "size": 5038
+    },
+    "skills/statechart/scripts/lean/passes/check.ts": {
+      "sha": "86c2fa7c05f7964b0d226f8768b3cddd5eb04c1c",
+      "size": 2973
+    },
+    "skills/statechart/scripts/lean/passes/contract.ts": {
+      "sha": "554ea1cdc59b6063c968f14fdef2ca3623843613",
+      "size": 5008
+    },
+    "skills/statechart/scripts/lean/passes/fold.ts": {
+      "sha": "9d16bfb38596fb6b941eb590fe0bf7c091e4a74e",
+      "size": 7403
+    },
+    "skills/statechart/scripts/lean/passes/inline.ts": {
+      "sha": "7abfcb0eb6500e8734ce8b4cc9efb3398e3e2109",
+      "size": 3268
+    },
+    "skills/statechart/scripts/lean/passes/mark.ts": {
+      "sha": "24fd520fab22c5632877c76b375cd2c0cc8dea4f",
+      "size": 14159
+    },
+    "skills/statechart/scripts/lean/passes/reduce.ts": {
+      "sha": "760d8ed7e93781a723945191d560485abfddd9e2",
+      "size": 1994
+    },
+    "skills/statechart/scripts/lean/passes/trust.ts": {
+      "sha": "ebd109de18b7465cfe33b756509378b82d3dbd9b",
+      "size": 3029
+    },
+    "skills/statechart/scripts/lean/passes/view-lemmas.ts": {
+      "sha": "92e0b1d96aaa28395387db32b20e6c57505e9218",
+      "size": 4898
+    },
+    "skills/statechart/scripts/lean/pipeline.ts": {
+      "sha": "ac791a1a0f22cf2634c066b1bed2641d669ef6b3",
+      "size": 4949
+    },
+    "skills/statechart/scripts/lean/run.ts": {
+      "sha": "447ba24ec57571eb7f53fe7f61c46ccdc514fa8a",
+      "size": 12867
+    },
+    "skills/statechart/scripts/lean/toolchain.ts": {
+      "sha": "509cf3e92114417c5012d18efbb92519806aedc9",
+      "size": 2740
+    },
+    "skills/statechart/scripts/package.json": {
+      "sha": "16bd68507bac879f00d9efb90f6a5df689dbbd3a",
+      "size": 233
+    },
+    "skills/statechart/scripts/passes/annotate.ts": {
+      "sha": "7d95d4fb57311c26bbbaca42eb283421f56140e0",
+      "size": 3738
+    },
+    "skills/statechart/scripts/passes/label.ts": {
+      "sha": "cc8c197726137a0875462702e39cd07cbf55d547",
+      "size": 8555
+    },
+    "skills/statechart/scripts/passes/lift.ts": {
+      "sha": "15db7deda016faee9c0da33c2c419be51e528ed6",
+      "size": 2888
+    },
+    "skills/statechart/scripts/passes/loop-check.ts": {
+      "sha": "7e5a3825adde46e8a625ad9e167cb0ce6b712174",
+      "size": 2149
+    },
+    "skills/statechart/scripts/passes/paths.ts": {
+      "sha": "632a5c4ae6d6101c89f46803605c09b6a96f9b6f",
+      "size": 1900
+    },
+    "skills/statechart/scripts/passes/reach.ts": {
+      "sha": "d5b6a521dc970f888d615d41caf692d0f7bcb2ec",
+      "size": 4063
+    },
+    "skills/statechart/scripts/passes/region-check.ts": {
+      "sha": "ae499230f5ba441d704386bd24df73cad3c92af7",
+      "size": 3525
+    },
+    "skills/statechart/scripts/passes/regions.ts": {
+      "sha": "bb7aea062410be42c25c779ca748c2b52c3e5a82",
+      "size": 9475
+    },
+    "skills/statechart/scripts/pipeline.ts": {
+      "sha": "f12a2e07f6e4fe283cfd1b2fc0d3f83dd3d75758",
+      "size": 2931
+    },
+    "skills/statechart/scripts/run.ts": {
+      "sha": "45e13dcb4d4ee41d4437ed64e3177fe1a412ae56",
+      "size": 17946
+    },
+    "skills/statechart/scripts/statechart": {
+      "sha": "7d3aeb8c219bf20aea4cbc321892fca9cbd582f1",
+      "size": 991
+    },
+    "skills/statechart/scripts/statechart.ts": {
+      "sha": "7ca45e769b782fb0022feca4935d59d0a9768826",
+      "size": 8635
+    },
+    "skills/statechart/scripts/tsconfig.json": {
+      "sha": "9b16905d0a049715f942bdbe4bf3a3a80be02bad",
+      "size": 225
+    },
+    "skills/statechart/scripts/worker.ts": {
+      "sha": "1d5a1a66ae7080f9ebf81b0f84718c654f4b6061",
+      "size": 2061
+    },
+    "skills/statechart/SKILL.md": {
+      "sha": "700c456cc9d63e5dc29dcf25a9f1dfc4f9bccbd3",
+      "size": 13297
+    },
+    "skills/swarm/SKILL.md": {
+      "sha": "cf1deb77e2c7b83f9bda0551430ea166bf062977",
+      "size": 2718
+    },
+    "skills/tdd/SKILL.md": {
+      "sha": "ca6f24c963001d9d518db2936dfe3d12f29b4e94",
+      "size": 3143
+    },
+    "skills/teach/SKILL.md": {
+      "sha": "6146b65c4543af52c2693e844fc0ac4e4c010fae",
+      "size": 5370
+    },
+    "skills/technical-writing/SKILL.md": {
+      "sha": "6f53776d935064370738bebe79f9fc8f39987ade",
+      "size": 4437
+    },
+    "skills/typescript-best-practices/references/patterns.md": {
+      "sha": "f8dd99b63ecb469a090b8fa0a7e235d3239cb9ec",
+      "size": 9287
+    },
+    "skills/typescript-best-practices/SKILL.md": {
+      "sha": "e1e5aa7c97ed39c425d60d933a96424a3f14539e",
+      "size": 2765
+    },
+    "skills/unslop/SKILL.md": {
+      "sha": "583fe48499c8f8f71bd2deef4228d1f0129c03c7",
+      "size": 2380
+    },
+    "skills/why/SKILL.md": {
+      "sha": "99397830ddc11c8d7118272a4a3b2e59c8803891",
+      "size": 551
+    },
+    ".cursor-plugin/plugin.json": {
+      "sha": "5d0e628fbe7a901cd38ed877c97dd7587e493120",
+      "size": 722
+    },
+    ".gitignore": {
+      "sha": "aafcb345668bd80cbb256b066898d4df8988da0e",
+      "size": 30
+    },
+    "agents/comment-sicko.md": {
+      "sha": "14c2402f3d8c81b39d75747d6eb892f343e6a903",
+      "size": 2219
+    },
+    "agents/poteto-agent.md": {
+      "sha": "801b01c36067cdfb8bed8bc256bf9307fd7e22b1",
+      "size": 1350
+    },
+    "assets/logo.png": {
+      "sha": "3754e87cb0e1362f17428bc84c661166ee145156",
+      "size": 361140
+    },
+    "automations/benny/FOR_AGENTS.md": {
+      "sha": "04cb10f5a21dcc33e9c5238b13fb92049c15810b",
+      "size": 7446
+    },
+    "automations/benny/README.md": {
+      "sha": "76804c8c566aae1a70734725416ae2f251a7ae30",
+      "size": 1321
+    },
+    "automations/benny/skills/reproduce-and-fix-issues/references/control-adapter.md": {
+      "sha": "3399491eddbc458f3a7ceb6fd62b8f89266b07ef",
+      "size": 5517
+    },
+    "automations/benny/skills/reproduce-and-fix-issues/references/feature-map.example.md": {
+      "sha": "620ddedba3c13d603974b1d78754e36946dacf81",
+      "size": 5646
+    },
+    "automations/benny/skills/reproduce-and-fix-issues/references/verify-existing-fix.md": {
+      "sha": "e3cda3c06a48432fd932b32318ade4e6178ef4ed",
+      "size": 3149
+    },
+    "automations/benny/skills/reproduce-and-fix-issues/SKILL.md": {
+      "sha": "4217748c59f599c4763a0f436ad8a123f6ce3681",
+      "size": 14225
+    },
+    "automations/benny/skills/setup-benny/SKILL.md": {
+      "sha": "8e65a6c8c6cafdf257148fb3c8a1699e02e12c07",
+      "size": 13984
+    },
+    "automations/benny/skills/triage-issue-reports/references/routing.example.md": {
+      "sha": "d71aea768c7d9452270ca4f11091a47e5750038c",
+      "size": 1892
+    },
+    "automations/benny/skills/triage-issue-reports/SKILL.md": {
+      "sha": "93c138d2378cff1cdc4f8a9c01e651eb627b626c",
+      "size": 10307
+    },
+    "automations/benny/templates/configuration.example.yaml": {
+      "sha": "8616f5fcced0ac57964467dd537a6ba80560a271",
+      "size": 2424
+    },
+    "automations/benny/templates/reproduce-automation-prompt.md": {
+      "sha": "5c66c922d69f7323d0c78461480baaf45d7b1284",
+      "size": 1822
+    },
+    "automations/benny/templates/triage-automation-prompt.md": {
+      "sha": "939e5e15c09f57d17cee00c9ed58b3679a268e0f",
+      "size": 1569
+    },
+    "docs/guide/01-setup.md": {
+      "sha": "c5813550d4e8fa8a844a9dd557307c8f7c0e2891",
+      "size": 5601
+    },
+    "docs/guide/02-poteto-mode.md": {
+      "sha": "665f935ca675f29dcec6afef5d88dd7c59599caa",
+      "size": 8678
+    },
+    "docs/guide/03-understand.md": {
+      "sha": "ee23324b363908fce4c0cbbf6253a11773e6e42b",
+      "size": 5062
+    },
+    "docs/guide/04-design.md": {
+      "sha": "4c5ebc27ca7f6f9b481a9027a9e99b720b8aa999",
+      "size": 8553
+    },
+    "docs/guide/05-build-and-clean.md": {
+      "sha": "ce191d1150b567e96d5487de5af8b4132780b171",
+      "size": 5720
+    },
+    "docs/guide/06-verify-and-ship.md": {
+      "sha": "13d05372c84ca815eaedb213527cbeb3fb79342b",
+      "size": 13484
+    },
+    "docs/guide/07-overnight.md": {
+      "sha": "3f9ee8bdde67b1baa302f85e2ff0b395c05de7cc",
+      "size": 9506
+    },
+    "docs/guide/08-principles.md": {
+      "sha": "d2921500bb44643ac3f841fa03e19e0b3a240c8b",
+      "size": 5868
+    },
+    "docs/guide/09-make-it-yours.md": {
+      "sha": "b43de185adc5aa5bcd6f3d1ef04bd1755a7471c8",
+      "size": 8822
+    },
+    "docs/guide/10-recipes-and-pitfalls.md": {
+      "sha": "3f339a80a99eac2b618f8deb30c3edfa8919432c",
+      "size": 8784
+    },
+    "docs/guide/images/design.jpg": {
+      "sha": "f86909437f8b5a83da3cba7bc35a018c9d4887c8",
+      "size": 402373
+    },
+    "docs/guide/images/overnight.jpg": {
+      "sha": "d64e1c63066c9f088da909160f5e136049e9a512",
+      "size": 347071
+    },
+    "docs/guide/images/recipes.jpg": {
+      "sha": "69fe992fdb9fb8e7baacc144ea140f9c93b262fb",
+      "size": 410550
+    },
+    "docs/guide/images/router.jpg": {
+      "sha": "c8fba6a266505caf406d5185d7a4cc6e34be98a4",
+      "size": 450945
+    },
+    "docs/guide/images/understanding.jpg": {
+      "sha": "bb1b1ac15dd11da9ad047d203049a1a24abb2b46",
+      "size": 376523
+    },
+    "docs/guide/images/verification.jpg": {
+      "sha": "a252ae0b5e14cb6fcef2e3b806bbd66316242446",
+      "size": 331450
+    },
+    "docs/guide/README.md": {
+      "sha": "17422b9921f1179b2a2b7137805267225ab271c2",
+      "size": 2649
+    },
+    "docs/harness/claude-code.md": {
+      "sha": "2a59bc80edf61649b22e05cfd07a25bc7f997994",
+      "size": 6020
+    },
+    "LICENSE": {
+      "sha": "6b5400237fdf6545be0b8fae370d6f2fcff8fb25",
+      "size": 1067
+    },
+    "plugin.json": {
+      "sha": "23a5e844c3d9fd940aacb645c79956f2e6885060",
+      "size": 619
+    },
+    "README.md": {
+      "sha": "487a3e1fcf1c1ff41b028d11dd6e94faa31e70e2",
+      "size": 28946
+    },
+    "skills/architect/SKILL.md": {
+      "sha": "0c1a1338ff46497bf9086abab9dd9c44d244cd66",
+      "size": 722
+    },
+    "skills/arena/SKILL.md": {
+      "sha": "e908a7c6221cdb06d381b4621e265745955d4b2d",
+      "size": 4601
+    },
+    "skills/automate-me/SKILL.md": {
+      "sha": "d22dd320f0638ea7adc90cee58a3a0fa6e07201f",
+      "size": 7270
+    },
+    "skills/benchmark-checklist/SKILL.md": {
+      "sha": "88546fa684c003625a13d61b975ced97b8fcb90e",
+      "size": 4967
+    },
+    "skills/blast-radius/SKILL.md": {
+      "sha": "1f5c95140597b8aa42fadf165e1aa0bca01639ff",
+      "size": 3819
+    },
+    "skills/bro/SKILL.md": {
+      "sha": "b1701b778639c08bfc306291d70170c525c66a68",
+      "size": 267
+    },
+    "skills/correct/SKILL.md": {
+      "sha": "c45e06f48a0982ae19f92c6e83a8cd05988097a3",
+      "size": 2478
+    },
+    "skills/create-formal-verification-skill/SKILL.md": {
+      "sha": "92f7aa4fa966b857dd7fcc994b3c59650767c878",
+      "size": 5626
+    },
+    "skills/create-verification-skill/references/feature-map-example/create-note.md": {
+      "sha": "21357566b69223a503d6780a04fb90ce540eae22",
+      "size": 2926
+    },
+    "skills/create-verification-skill/references/feature-map-example/README.md": {
+      "sha": "fb64570cfab3bbe672fe80925651933ebd57aa33",
+      "size": 2601
+    },
+    "skills/create-verification-skill/references/feature-map-example/search.md": {
+      "sha": "1f8e57d3aaf19cf27a9464d55fa72e46bcbc8b0f",
+      "size": 3478
+    },
+    "skills/create-verification-skill/SKILL.md": {
+      "sha": "140d033a001e8d27acd14b06004506c43053b199",
+      "size": 6533
+    },
+    "skills/figure-it-out/SKILL.md": {
+      "sha": "625a53c4d8be54dcca071952859aeaa1e0ccff9c",
+      "size": 4084
+    },
+    "skills/how/SKILL.md": {
+      "sha": "dbddbecf2a911a5216c3a611f20bf95db809a938",
+      "size": 1207
+    },
+    "skills/in-your-own-words/SKILL.md": {
+      "sha": "4b2a476a9017863032c8dba9d12f0a2026943292",
+      "size": 315
+    },
+    "skills/interrogate/SKILL.md": {
+      "sha": "169f5b478f4cb53a4c5ab6046576034b4b07cfe8",
+      "size": 2314
+    },
+    "skills/ketchup-video/SKILL.md": {
+      "sha": "c0c614288dea9f413a418064d7e7d37791dd9e5e",
+      "size": 3887
+    },
+    "skills/ketchup/SKILL.md": {
+      "sha": "9eef27f92f8029137a7bfa7378305b075df9dc4f",
+      "size": 6426
+    },
+    "skills/maintain-formal-verification-skill/SKILL.md": {
+      "sha": "5d2f7f2228a3b771ca5b03124fc265ddfc53c5fc",
+      "size": 7012
+    },
+    "skills/maintain-verification-skill/SKILL.md": {
+      "sha": "a2680b91fead45a0b4963d8c367a854956bea59d",
+      "size": 4922
+    },
+    "skills/make-bot-ui/SKILL.md": {
+      "sha": "446342ca35a46af771271e0cd901354a61997589",
+      "size": 4649
+    },
+    "skills/no-comments/SKILL.md": {
+      "sha": "1789564454c627cb8d4ee8580822d7e368cef122",
+      "size": 2668
+    }
+  }
+}

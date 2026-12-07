@@ -1,0 +1,11 @@
+{
+  "id": "candidate001",
+  "agent_id": "codex",
+  "kind": "code",
+  "finding": "A UI replacement left an obsolete action visible.",
+  "root_cause": "No regression check for removed controls.",
+  "change": "Add a focused check for obsolete UI action removal in the AGENT's project sandbox.",
+  "evidence": ["host-task:sample-001", "sandbox-test:sample-001"],
+  "verification": {"status": "unverified", "checks": []},
+  "artifacts": []
+}

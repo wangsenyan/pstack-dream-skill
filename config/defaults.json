@@ -1,0 +1,51 @@
+{
+  "schema_version": 2,
+  "install": {
+    "skills_dir": "~/.agents/skills",
+    "existing": "verify-and-reuse",
+    "on_conflict": "stop-without-overwrite"
+  },
+  "runtime": {
+    "data_root": "~/.agents/data/pstack",
+    "host_id": null,
+    "instance_id": null,
+    "agent_id": null,
+    "agent_home": null
+  },
+  "schedule": {
+    "provider": "host-native",
+    "timezone": "host",
+    "dream_at": "00:00",
+    "report_at": "07:00"
+  },
+  "channel": {
+    "provider": "host-native",
+    "mode": "monthly",
+    "first_month": "current-active-session",
+    "subsequent_months": "create-host-session",
+    "registry": "channels.json",
+    "on_unsupported": "blocked"
+  },
+  "sources": {
+    "scope": "current-agent-only",
+    "checkpoint": "host-managed-last-successful-ingest"
+  },
+  "execution": {
+    "mode": "host-isolated-sandbox",
+    "max_minutes_per_night": 60,
+    "max_proposals_per_report": 3
+  },
+  "rules": {
+    "provider": "agent-native",
+    "scope_detection": "same-source-actual-consumers",
+    "update": "host-native-original-source-only",
+    "on_unknown_consumers": "blocked",
+    "create_rule_files": false
+  },
+  "approval": {
+    "provider": "host-authenticated-human",
+    "default": "pending",
+    "enforcement": "host-native-only",
+    "ledger_can_authorize": false
+  }
+}
