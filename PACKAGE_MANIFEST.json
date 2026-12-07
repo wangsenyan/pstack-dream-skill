@@ -5,16 +5,16 @@
       "size": 1227
     },
     "README.md": {
-      "sha256": "36d85e1671dd948c4ba40c99b48aeaebde860501ef55e4072f519e8d436f4301",
-      "size": 20708
+      "sha256": "ecffbb7282df3c34bdf74061dfde00633a282016ce697edd97bbccfbc9b62d24",
+      "size": 23478
     },
     "RELEASE_NOTES.md": {
       "sha256": "f63c0a029e3161e66680ac8b436eaf8e9e4a88d6d31e37abccc1990d609865c6",
       "size": 2016
     },
     "SKILL.md": {
-      "sha256": "1c839ab85656357fec1974629366ce87978c2814baba9d0d21a9acefe6cb024d",
-      "size": 1278
+      "sha256": "a332e148c37b60ad1800f6f5b425aa6afd8fad07e9756fac9dd09fd6e113e643",
+      "size": 1716
     },
     "VALIDATION.md": {
       "sha256": "9735d493085eb3a3acff3ad8d9218205b54d09e2902dc2108e3709b7b78eabe9",
@@ -25,16 +25,16 @@
       "size": 1317
     },
     "dream/SKILL.md": {
-      "sha256": "462c0c83e94cd309d1925420de0f50f79bfe87eea6d4ff50fde993f2b372908b",
-      "size": 3567
+      "sha256": "64e6049672f67f15e3a1fb38a62f22a9e4ac16a42ea720df498ca2ca95278dd2",
+      "size": 4598
     },
     "dream/channels.py": {
       "sha256": "ef180c03f0429d0096425dbf5d0bfde56507923607a6991952c33db82fcd1dd4",
       "size": 6169
     },
     "dream/dream.py": {
-      "sha256": "088428d460bed06d9164f26d680c1a303f14b87b434fae72719a41183720ef44",
-      "size": 16096
+      "sha256": "6de928ea0e5e159ebbba21bbd4d2c6768fae6c79e0b77000e0641a4fe14ccabc",
+      "size": 21700
     },
     "dream/examples/events.agent-a.jsonl": {
       "sha256": "0c033e4619ddcc063c2c801cede65d8df7a425f74cb4260f64a457f901bcf081",
@@ -45,20 +45,20 @@
       "size": 437
     },
     "dream/references/host-contract.md": {
-      "sha256": "498da871e5b7fde9237a601336b83f8865ffe05837335a1ced0748f97a74ecf3",
-      "size": 3362
+      "sha256": "4ed8dbd350e72e5b06930f72899cfb3d46ffcd0e28c376cc6f6441b6042ac33e",
+      "size": 4278
     },
     "dream/references/operations.md": {
-      "sha256": "c746e10e1070de59978f1a1d488ad263a3c8e12840e0e95c2295a85a492f3e36",
-      "size": 3460
+      "sha256": "876febe1d3943ce659dab4d9c37d4fca196749a479b7e41ebcf1e6a485a2e9a7",
+      "size": 7440
     },
     "dream/references/proposal.schema.json": {
-      "sha256": "3322a1983e52bf724dbff7b12789f658d9bae7eb31817c470c37fb308ac6a91d",
-      "size": 2141
+      "sha256": "fdda2c0ed8c250666169bcd294b4e4d86e2b457a5f025e5746947c5f931f2bbc",
+      "size": 2721
     },
     "dream/tests/test_dream.py": {
-      "sha256": "3bd6cd1cb621d12a455195a7d00c1d3aaab925b7bb093deb2b5b90a9c28dced8",
-      "size": 9850
+      "sha256": "60e134a5371e54018b739adc542a6df32a6c82842ffb3659433763b62358a3f1",
+      "size": 20034
     },
     "scripts/channels.py": {
       "sha256": "d81cb1f1285bcf451ac981202d2fe220f5dd7c3de344aa364c799ed817a78ed0",
@@ -69,8 +69,8 @@
       "size": 5943
     },
     "scripts/setup.py": {
-      "sha256": "91079c4b45249d843eb51dea00c5e4f4f075f400cf780f945ac25ea363147ad3",
-      "size": 6027
+      "sha256": "9d047c26835c3368b3d56f93e3fa6e5713c7e2fad1550957a5125b7d3631899c",
+      "size": 6051
     },
     "scripts/tests/test_setup.py": {
       "sha256": "c973eb9c53f38b6f43b30f8e4643605bf5302f7b511a250565c08859711655be",

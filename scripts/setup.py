@@ -90,7 +90,7 @@ def main():
                           'activation': 'PARTIAL',
                           'required_host_checks': ['single native schedule ID and reflection-to-delivery verification',
                                                    'native rule source discovery',
-                                                   'real event collection and isolation',
+                                                   'previous-day explicit issue sources, coverage and isolation',
                                                    'pstack invocation in native sandbox',
                                                    'session delivery with verified session ID',
                                                    'authenticated human approval and apply gate']},

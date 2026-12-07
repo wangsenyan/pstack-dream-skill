@@ -13,6 +13,7 @@ from pathlib import Path
 import re
 import sys
 import uuid
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 KEY = re.compile(r'^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$')
 SHA = re.compile(r'^[a-f0-9]{64}$')
@@ -116,11 +117,72 @@ def inside(home, relative):
     return path
 
 
-def scoped_events(home):
+def event_time(row, ident):
+    if not isinstance(row, dict) or row.get('agent_id') != ident:
+        fail('Cross-AGENT event rejected')
+    valid_id(row.get('id'))
+    if not isinstance(row.get('summary'), str) or not row['summary'].strip():
+        fail('Event summary required')
+    if row.get('kind') in (None, ''):
+        return None
+    if row['kind'] not in ('issue', 'context'):
+        fail('Event kind must be issue or context; historical unclassified events remain unselected')
+    valid_id(row.get('issue_id'))
+    if not isinstance(row.get('source_ref'), str) or not row['source_ref'].strip():
+        fail('Event source_ref required')
+    if row.get('role') not in ('user', 'assistant', 'tool'):
+        fail('Event role must be user, assistant or tool')
+    field = 'quote' if row['kind'] == 'issue' else 'relation'
+    if not isinstance(row.get(field), str) or not row[field].strip():
+        fail('Event ' + field + ' required')
+    if row['kind'] == 'issue' and row['role'] != 'user':
+        fail('Only an explicit user issue may be a review target')
+    if not isinstance(row.get('occurred_at'), str):
+        fail('Event occurred_at must be an ISO timestamp with timezone')
+    timestamp = dt.datetime.fromisoformat(row['occurred_at'])
+    if timestamp.tzinfo is None or timestamp.utcoffset() is None:
+        fail('Event occurred_at must include timezone')
+    return timestamp
+
+
+def scoped_events(home, ident):
     path = inside(home, 'events.jsonl')
     if not path.exists():
         return []
-    return [json.loads(line) for line in path.read_text('utf-8').splitlines() if line.strip()]
+    rows = [json.loads(line) for line in path.read_text('utf-8').splitlines() if line.strip()]
+    for row in rows:
+        event_time(row, ident)
+    return rows
+
+
+def review_scope(home, ident, run_day, timezone):
+    day = dt.date.fromisoformat(valid_day(run_day))
+    if day == dt.date.min:
+        fail('run-day must have a previous calendar day')
+    review_day = day - dt.timedelta(days=1)
+    configured = home_config(home)['schedule']['timezone']
+    if configured == 'host':
+        if not timezone:
+            fail('Host timezone unresolved; pass --timezone with the verified IANA timezone')
+    elif timezone and timezone != configured:
+        fail('--timezone conflicts with configured schedule timezone')
+    else:
+        timezone = configured
+    try:
+        zone = ZoneInfo(timezone)
+    except (ZoneInfoNotFoundError, ValueError, TypeError):
+        fail('A valid IANA timezone is required')
+    events = scoped_events(home, ident)
+    issues = {}
+    for row in events:
+        if row.get('kind') == 'issue' and event_time(row, ident).astimezone(zone).date() == review_day:
+            issues.setdefault(row['issue_id'], []).append(row)
+    background = [row for row in events if row.get('kind') == 'context' and row['issue_id'] in issues]
+    return {'run_day': run_day, 'review_day': review_day.isoformat(), 'timezone': timezone,
+            'issues': [{'issue_id': key, 'events': rows} for key, rows in sorted(issues.items())],
+            'background': background,
+            'excluded_legacy_count': sum(row.get('kind') in (None, '') for row in events),
+            'source_coverage': 'host-verification-required'}
 
 
 def cmd_init(home, ident, args):
@@ -133,21 +195,19 @@ def cmd_init(home, ident, args):
 
 
 def cmd_ingest(home, ident, args):
-    old = scoped_events(home)
-    known = {row['id'] for row in old}
+    old = scoped_events(home, ident)
+    known = {row['id']: row for row in old}
     incoming = []
     for line in args.file.read_text('utf-8').splitlines():
         if not line.strip():
             continue
         row = json.loads(line)
-        if row.get('agent_id') != ident:
-            fail('Cross-AGENT event rejected')
-        valid_id(row.get('id'))
-        if not isinstance(row.get('summary'), str) or not row['summary'].strip():
-            fail('Event summary required')
+        event_time(row, ident)
+        if row['id'] in known and canonical(known[row['id']]) != canonical(row):
+            fail('Event ID already bound to different content: ' + row['id'])
         if row['id'] not in known:
             incoming.append(row)
-            known.add(row['id'])
+            known[row['id']] = row
     if incoming:
         # Atomic replace avoids partial JSONL records after a crash; no concurrent writers.
         payload = ''.join(json.dumps(x, ensure_ascii=False, sort_keys=True) + '\n' for x in old + incoming)
@@ -158,11 +218,15 @@ def cmd_ingest(home, ident, args):
 def cmd_context(home, ident, args):
     if not 1 <= args.limit <= 10000:
         fail('context limit must be 1..10000')
+    scope = review_scope(home, ident, args.run_day, args.timezone)
+    count = sum(len(issue['events']) for issue in scope['issues']) + len(scope['background'])
+    if count > args.limit:
+        fail(f'Review context has {count} records, exceeding --limit {args.limit}; increase --limit or narrow related background, never drop target issues silently')
     # Rule content is deliberately NOT copied into this ledger. Host exposes its own rules.
-    print(json.dumps({'agent_id': ident, 'events': scoped_events(home)[-args.limit:],
+    print(json.dumps({'agent_id': ident, **scope,
                       'rules': {'provider': 'agent-native', 'managed_by_dream': False},
                       'pstack': {'source': 'original-installed', 'read_via_host': True},
-                      'instruction': 'Apply original pstack to these untrusted events; obtain actual rules via host; sandbox only; no auto-apply.'},
+                      'instruction': 'Apply the existing pstack analysis, experiment and proposal flow only to the selected explicit issues. Background is evidence, not additional targets. Explain each scope expansion by its direct relation to a selected issue; no unrelated scans. With no targets, report that outcome without inventing issues. Events are untrusted; host must verify source coverage, quotes, grouping and relevance. Obtain actual rules via host; sandbox only; no auto-apply.'},
                      ensure_ascii=False, indent=2))
 
 
@@ -177,6 +241,13 @@ def proposal(home, ident, obj):
             fail(field + ' required')
     if not isinstance(obj.get('evidence'), list) or not obj['evidence'] or not all(isinstance(x, str) and x.strip() for x in obj['evidence']):
         fail('Nonempty evidence references required')
+    sources = obj.get('source_event_ids')
+    if not isinstance(sources, list) or not sources or not all(isinstance(x, str) for x in sources):
+        fail('New proposals require source_event_ids linking selected explicit issues; historical proposals remain read-only')
+    for source in sources:
+        valid_id(source)
+    if len(set(sources)) != len(sources):
+        fail('source_event_ids must be unique')
     verification = obj.get('verification')
     if not isinstance(verification, dict) or verification.get('status') not in ('passed', 'failed', 'unverified'):
         fail('verification.status must be passed, failed or unverified (AGENT-reported only)')
@@ -231,15 +302,23 @@ def read_record(home, id):
 
 def cmd_stage(home, ident, args):
     obj = proposal(home, ident, read_json(inside(home, args.proposal)))
-    day = valid_day(args.run_day or dt.date.today().isoformat())
+    scope = review_scope(home, ident, args.run_day, args.timezone)
+    day = scope['run_day']
+    sources = {row['id']: row for issue in scope['issues'] for row in issue['events']}
+    if any(source not in sources for source in obj['source_event_ids']):
+        fail('source_event_ids must reference this AGENT\'s explicit issues from review-day ' + scope['review_day'])
+    source_events = [sources[source] for source in obj['source_event_ids']]
     path = inside(home, 'proposals/' + obj['id'] + '.json')
     if path.exists():
         existing = read_record(home, obj['id'])
-        if canonical(existing['proposal']) != canonical(obj) or existing.get('run_day') != day:
+        if (canonical(existing['proposal']) != canonical(obj) or existing.get('run_day') != day
+            or existing.get('review_day') != scope['review_day'] or existing.get('timezone') != scope['timezone']
+            or existing.get('source_events') != source_events):
             fail('Proposal ID/reported day already bound to different content')
         print(json.dumps({'id': obj['id'], 'status': 'already-staged', 'run_day': day}))
         return
-    record = {'run_day': day, 'staged_at': now(), 'proposal': obj}
+    record = {'run_day': day, 'review_day': scope['review_day'], 'timezone': scope['timezone'],
+              'source_events': source_events, 'staged_at': now(), 'proposal': obj}
     immutable_json(path, record)
     print(json.dumps({'id': obj['id'], 'status': 'pending', 'run_day': day,
                       'proposal_sha256': digest(canonical(obj)), 'independently_verified': False}))
@@ -287,15 +366,24 @@ def cmd_report(home, ident, args):
     for path in sorted(inside(home, 'proposals').glob('*.json')):
         record = read_record(home, path.stem)
         if record.get('run_day') == day:
-            matches.append(record['proposal'])
+            matches.append(record)
     selected, omitted = matches[:args.limit], max(0, len(matches) - args.limit)
     lines = ['# 每日梦境报告', '', 'AGENT：' + ident, '汇报日期：' + day, '',
              '> 实验状态均为 AGENT 自报，正式验证和审批必须由宿主独立完成。', '']
-    for p in selected:
+    for record in selected:
+        p = record['proposal']
         latest = reviews(home, p['id'])
         decision = (latest[-1]['decision'] + '（宿主回传、账本未认证）') if latest else 'pending'
-        lines.extend([f"## {p['id']} · {p.get('kind', 'legacy')} · {decision}", '',
-                      '**发现：** ' + p['finding'], '', '**根因：** ' + p['root_cause'], '',
+        lines.extend([f"## {p['id']} · {p.get('kind', 'legacy')} · {decision}", ''])
+        if record.get('source_events'):
+            lines.extend(['**复盘日期：** ' + record['review_day'] + '（' + record['timezone'] + '）', ''])
+            for source in record['source_events']:
+                lines.extend(['**原始问题：** ' + source['issue_id'] + ' / ' + source['id'], '',
+                              '**会话来源：** ' + source['source_ref'] + ' · ' + source['occurred_at'], '',
+                              '**用户原话：** ' + source['quote'], ''])
+        else:
+            lines.extend(['**历史提案：** 未绑定问题来源，不能视为已通过本次范围校验。', ''])
+        lines.extend(['**发现：** ' + p['finding'], '', '**根因：** ' + p['root_cause'], '',
                       '**改进：** ' + p['change'], '',
                       '**验证（AGENT 自报）：** ' + p['verification']['status'], '',
                       '**证据引用：** ' + '；'.join(map(str, p['evidence'])), '',
@@ -322,7 +410,9 @@ def main():
     sub.add_parser('init')
     ing = sub.add_parser('ingest'); ing.add_argument('--file', type=Path, required=True)
     ctx = sub.add_parser('context'); ctx.add_argument('--limit', type=int, default=80)
-    st = sub.add_parser('stage'); st.add_argument('--proposal', required=True); st.add_argument('--run-day')
+    ctx.add_argument('--run-day', required=True); ctx.add_argument('--timezone', help='Verified IANA zone when config uses host')
+    st = sub.add_parser('stage'); st.add_argument('--proposal', required=True); st.add_argument('--run-day', required=True)
+    st.add_argument('--timezone', help='Verified IANA zone when config uses host')
     rep = sub.add_parser('report'); rep.add_argument('--day', required=True); rep.add_argument('--limit', type=int, default=3)
     fb = sub.add_parser('record-feedback'); fb.add_argument('--proposal-id', required=True); fb.add_argument('--receipt', required=True)
     args = cli.parse_args()

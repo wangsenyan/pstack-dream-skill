@@ -23,11 +23,14 @@ class DreamLedgerTest(unittest.TestCase):
             config = json.loads(DEFAULTS.read_text('utf8'))
             config['runtime'].update({'host_id': agent, 'agent_id': agent, 'agent_home': str(home),
                                       'data_root': str(self.base)})
+            config['schedule']['timezone'] = 'Asia/Shanghai'
             (home / 'config.json').write_text(json.dumps(config))
             self.homes[agent] = home
             self.cli(agent, 'init')
 
-    def cli(self, agent, *args, fails=False):
+    def cli(self, agent, *args, fails=False, auto_day=True):
+        if auto_day and args[0] in ('context', 'stage') and '--run-day' not in args:
+            args = (*args, '--run-day', '2026-12-07')
         cp = subprocess.run([sys.executable, str(CLI), '--agent-home', str(self.homes[agent]),
                              *[str(x) for x in args]], capture_output=True, text=True)
         if fails:
@@ -36,11 +39,27 @@ class DreamLedgerTest(unittest.TestCase):
             self.assertEqual(cp.returncode, 0, cp.stderr)
         return cp
 
+    def event(self, id='issue1', kind='issue', **fields):
+        obj = {'id': id, 'agent_id': 'codex', 'kind': kind, 'issue_id': 'scope1',
+               'occurred_at': '2026-12-06T10:00:00+08:00', 'source_ref': 'host://session1/' + id,
+               'role': 'user' if kind == 'issue' else 'assistant', 'summary': 'Review stayed too broad'}
+        obj['quote' if kind == 'issue' else 'relation'] = (
+            'Please focus on the explicit problem' if kind == 'issue' else 'Shows the response to this problem')
+        obj.update(fields)
+        return obj
+
+    def ingest(self, *events, agent='codex', fails=False):
+        src = self.base / 'input.jsonl'
+        src.write_text(''.join(json.dumps(event) + '\n' for event in events), encoding='utf-8')
+        return self.cli(agent, 'ingest', '--file', src, fails=fails)
+
     def make_proposal(self, id='p1', kind='code', verified='passed', **fields):
+        self.ingest(self.event())
         obj = {'id': id, 'agent_id': 'codex', 'kind': kind,
                'finding': 'Old UI control remains', 'root_cause': 'No removal regression',
                'change': 'Add a focused regression assertion',
                'evidence': ['host-task:case-1'],
+               'source_event_ids': ['issue1'],
                'verification': {'status': verified, 'checks': [{'command': 'fake-command', 'exit_code': 0}]},
                'artifacts': []}
         obj.update(fields)
@@ -75,6 +94,8 @@ class DreamLedgerTest(unittest.TestCase):
         self.assertFalse((self.homes['codex'] / 'proposal-meta').exists())
         record = json.loads((self.homes['codex'] / 'proposals/p1.json').read_text())
         self.assertEqual(record['run_day'], '2026-12-07')
+        self.assertEqual(record['review_day'], '2026-12-06')
+        self.assertEqual(record['timezone'], 'Asia/Shanghai')
         self.assertEqual(record['proposal'], obj)
         self.assertIn('already-staged', self.cli('codex', 'stage', '--proposal',
                                                 'inbox/p1.json', '--run-day', '2026-12-07').stdout)
@@ -83,6 +104,9 @@ class DreamLedgerTest(unittest.TestCase):
         report = self.homes['codex'] / 'reports/2026-12-07.md'
         first = report.read_bytes()
         self.assertIn('AGENT 自报', first.decode())
+        self.assertIn('2026-12-06', first.decode())
+        self.assertIn('host://session1/issue1', first.decode())
+        self.assertIn('Please focus on the explicit problem', first.decode())
         self.cli('codex', 'report', '--day', '2026-12-07')
         self.assertEqual(first, report.read_bytes(), 'Retry must not change delivery digest')
         self.cli('codex', 'report', '--day', '2026-12-08')
@@ -156,20 +180,162 @@ class DreamLedgerTest(unittest.TestCase):
 
     def test_legacy_read_does_not_invent_report_day(self):
         obj = self.make_proposal()
+        del obj['source_event_ids']
         (self.homes['codex'] / 'proposals/legacy.json').write_text(json.dumps(dict(obj, id='legacy')))
         self.cli('codex', 'report', '--day', '2026-12-07')
         self.assertNotIn('Old UI control', (self.homes['codex'] / 'reports/2026-12-07.md').read_text())
         (self.homes['codex'] / 'proposal-meta').mkdir()
         (self.homes['codex'] / 'proposal-meta/legacy.json').write_text('{"run_day":"2026-12-07"}')
         self.cli('codex', 'report', '--day', '2026-12-07')
-        self.assertIn('Old UI control', (self.homes['codex'] / 'reports/2026-12-07.md').read_text())
+        report = (self.homes['codex'] / 'reports/2026-12-07.md').read_text()
+        self.assertIn('Old UI control', report)
+        self.assertIn('未绑定问题来源', report)
+
+    def test_context_selects_yesterday_issues_and_groups_repeated_feedback(self):
+        self.ingest(
+            self.event('before', occurred_at='2026-12-05T15:59:59Z', issue_id='old'),
+            self.event('start', occurred_at='2026-12-05T16:00:00Z'),
+            self.event('end', occurred_at='2026-12-06T15:59:59Z'),
+            self.event('after', occurred_at='2026-12-06T16:00:00Z', issue_id='today'),
+            self.event('background', kind='context', occurred_at='2026-12-05T09:00:00+08:00'),
+            self.event('unrelated', kind='context', issue_id='other'),
+            {'id': 'routine', 'agent_id': 'codex', 'summary': 'Routine successful command'})
+        result = json.loads(self.cli('codex', 'context').stdout)
+        self.assertEqual(result['review_day'], '2026-12-06')
+        self.assertEqual(len(result['issues']), 1)
+        self.assertEqual(result['issues'][0]['issue_id'], 'scope1')
+        self.assertEqual([event['id'] for event in result['issues'][0]['events']], ['start', 'end'])
+        self.assertEqual([event['id'] for event in result['background']], ['background'])
+        self.assertEqual(result['excluded_legacy_count'], 1)
+        self.assertEqual(result['source_coverage'], 'host-verification-required')
+
+    def test_empty_scope_does_not_promote_background_or_legacy_events(self):
+        self.ingest(self.event('old', occurred_at='2026-12-05T10:00:00+08:00'),
+                    self.event('background', kind='context'),
+                    {'id': 'legacy', 'agent_id': 'codex', 'summary': 'Something might be wrong'})
+        result = json.loads(self.cli('codex', 'context').stdout)
+        self.assertEqual(result['issues'], [])
+        self.assertEqual(result['background'], [])
+        self.assertEqual(result['excluded_legacy_count'], 1)
+        self.cli('codex', 'report', '--day', '2026-12-07')
+        report = (self.homes['codex'] / 'reports/2026-12-07.md').read_text()
+        self.assertIn('本日期无提案', report)
+
+    def test_scope_handles_calendar_boundaries_and_dst(self):
+        self.ingest(self.event('leap', occurred_at='2024-02-29T23:59:59+08:00'),
+                    self.event('year', occurred_at='2026-12-31T23:59:59+08:00'))
+        for run_day, expected_day, expected_id in [('2024-03-01', '2024-02-29', 'leap'),
+                                                   ('2027-01-01', '2026-12-31', 'year')]:
+            with self.subTest(run_day=run_day):
+                result = json.loads(self.cli('codex', 'context', '--run-day', run_day).stdout)
+                self.assertEqual(result['review_day'], expected_day)
+                self.assertEqual(result['issues'][0]['events'][0]['id'], expected_id)
+        path = self.homes['codex'] / 'config.json'
+        cfg = json.loads(path.read_text())
+        cfg['schedule']['timezone'] = 'America/New_York'
+        path.write_text(json.dumps(cfg))
+        self.ingest(self.event('fall1', occurred_at='2026-11-01T01:30:00-04:00'),
+                    self.event('fall2', occurred_at='2026-11-01T01:30:00-05:00'),
+                    self.event('nextday', occurred_at='2026-11-02T00:00:00-05:00'))
+        result = json.loads(self.cli('codex', 'context', '--run-day', '2026-11-02').stdout)
+        self.assertEqual([e['id'] for e in result['issues'][0]['events']], ['fall1', 'fall2'])
+
+    def test_scope_requires_fixed_run_day_and_verified_timezone(self):
+        result = self.cli('codex', 'context', fails=True, auto_day=False)
+        self.assertIn('--run-day', result.stderr)
+        self.make_proposal()
+        result = self.cli('codex', 'stage', '--proposal', 'inbox/p1.json', fails=True, auto_day=False)
+        self.assertIn('--run-day', result.stderr)
+        self.cli('codex', 'context', '--timezone', 'UTC', fails=True)
+        self.cli('codex', 'stage', '--proposal', 'inbox/p1.json', '--timezone', 'UTC', fails=True)
+        path = self.homes['codex'] / 'config.json'
+        cfg = json.loads(path.read_text())
+        cfg['schedule']['timezone'] = 'host'
+        path.write_text(json.dumps(cfg))
+        self.cli('codex', 'context', fails=True)
+        self.cli('codex', 'stage', '--proposal', 'inbox/p1.json', fails=True)
+        self.cli('codex', 'context', '--timezone', 'Invalid/Timezone', fails=True)
+        result = json.loads(self.cli('codex', 'context', '--timezone', 'Asia/Shanghai').stdout)
+        self.assertEqual(result['timezone'], 'Asia/Shanghai')
+        self.assertEqual(result['review_day'], '2026-12-06')
+        self.cli('codex', 'stage', '--proposal', 'inbox/p1.json', '--timezone', 'Asia/Shanghai')
+        self.cli('codex', 'stage', '--proposal', 'inbox/p1.json', '--timezone', 'Asia/Hong_Kong', fails=True)
+
+    def test_context_limit_never_silently_drops_target_issues(self):
+        self.ingest(self.event('one'), self.event('two', issue_id='scope2'))
+        result = self.cli('codex', 'context', '--limit', '1', fails=True)
+        self.assertIn('2 records', result.stderr)
+        self.assertEqual(result.stdout, '')
+        result = json.loads(self.cli('codex', 'context', '--limit', '2').stdout)
+        self.assertEqual(len(result['issues']), 2)
+
+    def test_invalid_structured_events_do_not_partially_ingest(self):
+        self.ingest(self.event())
+        path = self.homes['codex'] / 'events.jsonl'
+        before = path.read_bytes()
+        for fields in ({'source_ref': ''}, {'role': 'assistant'}, {'quote': ''},
+                       {'occurred_at': '2026-12-06T10:00:00'}, {'occurred_at': 'yesterday'},
+                       {'issue_id': ''}, {'kind': 'anything'}, {'role': 'system'},
+                       {'kind': 'context', 'relation': ''}):
+            with self.subTest(fields=fields):
+                self.ingest(self.event('valid-new'), self.event('invalid', **fields), fails=True)
+                self.assertEqual(path.read_bytes(), before)
+
+    def test_event_id_conflict_is_atomic_and_identical_retry_is_idempotent(self):
+        event = self.event()
+        self.ingest(event)
+        path = self.homes['codex'] / 'events.jsonl'
+        before = path.read_bytes()
+        self.ingest(event, event)
+        self.assertEqual(path.read_bytes(), before)
+        self.ingest(self.event('new'), dict(event, quote='Changed quote'), fails=True)
+        self.assertEqual(path.read_bytes(), before)
+        self.ingest(self.event('new'), self.event('new', quote='Different same-batch quote'), fails=True)
+        self.assertEqual(path.read_bytes(), before)
+
+    def test_stage_rejects_unselected_sources(self):
+        self.ingest(self.event('old', occurred_at='2026-12-05T10:00:00+08:00'),
+                    self.event('background', kind='context'))
+        self.ingest(self.event('foreign', agent_id='workbuddy'), agent='workbuddy')
+        for sources in ([], ['missing'], ['old'], ['background'], ['foreign'], ['issue1', 'issue1']):
+            with self.subTest(sources=sources):
+                self.make_proposal(source_event_ids=sources)
+                self.cli('codex', 'stage', '--proposal', 'inbox/p1.json', fails=True)
+                self.assertFalse((self.homes['codex'] / 'proposals/p1.json').exists())
+        obj = self.make_proposal()
+        del obj['source_event_ids']
+        (self.homes['codex'] / 'inbox/p1.json').write_text(json.dumps(obj))
+        result = self.cli('codex', 'stage', '--proposal', 'inbox/p1.json', fails=True)
+        self.assertIn('source_event_ids', result.stderr)
+
+    def test_multiple_feedback_sources_are_preserved_in_stable_report(self):
+        self.ingest(self.event('issue2', quote='The same issue happened again'))
+        self.make_proposal(source_event_ids=['issue1', 'issue2'])
+        self.cli('codex', 'stage', '--proposal', 'inbox/p1.json')
+        self.cli('codex', 'report', '--day', '2026-12-07')
+        report = self.homes['codex'] / 'reports/2026-12-07.md'
+        first = report.read_bytes()
+        self.assertIn('host://session1/issue1', first.decode())
+        self.assertIn('host://session1/issue2', first.decode())
+        self.assertIn('The same issue happened again', first.decode())
+        self.ingest(self.event('unrelated', issue_id='other'))
+        self.cli('codex', 'report', '--day', '2026-12-07')
+        self.assertEqual(report.read_bytes(), first)
+
+    def test_reading_tampered_event_records_fails_before_review(self):
+        event = self.event()
+        event['role'] = 'assistant'
+        (self.homes['codex'] / 'events.jsonl').write_text(json.dumps(event) + '\n')
+        self.cli('codex', 'context', fails=True)
 
     def test_agent_home_symlink_is_rejected(self):
         alias = self.base / 'alias'
         alias.symlink_to(self.homes['codex'], target_is_directory=True)
-        proc = subprocess.run([sys.executable, str(CLI), '--agent-home', str(alias), 'context'],
+        proc = subprocess.run([sys.executable, str(CLI), '--agent-home', str(alias), 'context',
+                               '--run-day', '2026-12-07'],
                               capture_output=True, text=True)
         self.assertNotEqual(proc.returncode, 0)
+        self.assertIn('AGENT home must be an existing directory', proc.stderr)
 
 
 if __name__ == '__main__':

@@ -1,9 +1,10 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
-  "title": "DreamProposalV0.3",
+  "title": "DreamProposalV0.3IssueScope1",
+  "description": "Issue scope contract v1 requires source_event_ids for all new proposals. Historical proposal records remain read-only compatible and are not retroactively assigned a source.",
   "type": "object",
   "additionalProperties": false,
-  "required": ["id", "agent_id", "kind", "finding", "root_cause", "change", "evidence", "verification"],
+  "required": ["id", "agent_id", "kind", "finding", "root_cause", "change", "evidence", "source_event_ids", "verification"],
   "properties": {
     "id": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"},
     "agent_id": {"type": "string", "minLength": 1},
@@ -12,6 +13,11 @@
     "root_cause": {"type": "string", "minLength": 1},
     "change": {"type": "string", "minLength": 1},
     "evidence": {"type": "array", "minItems": 1, "items": {"type": "string", "minLength": 1}},
+    "source_event_ids": {
+      "description": "Required for new proposals: IDs of this AGENT's explicit user issue events from the review day. The host verifies source authenticity and semantic relevance.",
+      "type": "array", "minItems": 1, "uniqueItems": true,
+      "items": {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_-]{0,63}$"}
+    },
     "verification": {
       "type": "object",
       "description": "Untrusted AGENT-reported verification; not valid as independent proof or approval.",

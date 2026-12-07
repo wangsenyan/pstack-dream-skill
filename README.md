@@ -1,6 +1,6 @@
 # pstack Dream Skill · v0.3.0
 
-整合 **原版 pstack**（固定上游版本，保留源码）与跨 AGENT 可复用的每日反思机制。每天按 `schedule.dream_at`（默认 **05:00**）使用宿主原生 Scheduler 启动做梦，**反思结束后立即在同一次任务中**向该 AGENT 的当月专用会话汇报；用户通过宿主既有的认证机制逐项审批。未经验证和审批不得改动正式项目或规范。
+整合 **原版 pstack**（固定上游版本，保留源码）与跨 AGENT 可复用的每日反思机制。每天按 `schedule.dream_at`（默认 **05:00**）使用宿主原生 Scheduler，针对**昨天会话中用户显式提出的问题和纠正**执行既有反思流程，**结束后立即在同一次任务中**向该 AGENT 的当月专用会话汇报；用户通过宿主既有的认证机制逐项审批。未经验证和审批不得改动正式项目或规范。
 
 **唯一安装入口是本 README 第 1 节。** 把 ZIP 交给 AGENT，只需说：**“阅读 README.md，按安装与启用章节完成安装和验收。”** 不要要求用户再次口头指定本包已有的默认值。
 
@@ -119,9 +119,13 @@ Dream 只提交规范原位修改提案；共享源在正式改动前需要检�
 
 | 原生任务键（示意） | 时间 | 执行内容 |
 |---|---|---|
-| `pstack-dream:{agent_id}:nightly` | 每天按 `schedule.dream_at` | 宿主读取本 AGENT 新增工作记录 → 调用原版 pstack → 本 AGENT 沙箱实验 → 提案入账 → 立即生成报告 → 解析当月会话 → 宿主投递并记录实际消息 ID |
+| `pstack-dream:{agent_id}:nightly` | 每天按 `schedule.dream_at` | 宿主采集昨日显式问题及关联背景 → 确定目标问题 → 调用原版 pstack → 本 AGENT 沙箱实验 → 绑定问题来源并提案入账 → 立即生成报告 → 解析当月会话 → 宿主投递并记录实际消息 ID |
 
 宿主以任务开始时的本地日期固定**汇报日期**，跨午夜时仍沿用该日期；投递通道按投递时的当前月份解析。`schedule.report_trigger` 固定为 `after-reflection`：反思结束后立即生成并发送报告，不等待固定钟点，不注册独立汇报任务。调度器必须回读唯一任务的实际 ID、启用状态、时间及时区。没有 Scheduler 则 `BLOCKED`，**不增加 cron、独立守护进程或第二套调度**。
+
+**问题范围：** 复盘日期为汇报日期的前一自然日，按宿主真实 IANA 时区计算。例如 12 月 7 日运行只选取 12 月 6 日当地 00:00 至 12 月 7 日 00:00 之前用户明确提出的问题、纠正和不满意之处。由宿主核对原始消息，将同一问题的多次反馈归为同一 `issue_id`，保留各条消息的时间、原话和来源。已解决的问题仍可复盘；模型推测的潜在风险、普通成功记录及自动化日志不能自行成为目标问题。
+
+围绕目标问题执行原有分析、方案评估、沙箱验证、提案和审批流程。允许读取跨日背景、追查相关模块，但每次扩展都要说明与目标问题的直接关系。不因本次复盘开展全仓、全技能或全规则排查，不将独立新问题顺带纳入提案。没有目标时不主动找新问题，仍按既有流程报告；来源不完整时说明限制，不能将空列表解释为已确认没有问题。
 
 夜间工作仅使用本 AGENT 工作记录与其已有工具权限；实际模型推理、pstack 调用、沙箱和测试由宿主执行。达到预算或失败时保存真实结果，并在同一次任务的收尾阶段立即汇报已完成部分及失败原因，不虚构完成项。
 
@@ -156,24 +160,29 @@ python3 "$HOME/.agents/skills/dream-engine/channels.py" \
 4. 不同 AGENT 的原始事件、实验、提案和通道记录隔离。**由实际 OS 用户、沙箱、容器或 IAM 测试跨 AGENT 读写被拒绝**；同一用户下的不同目录不能算强隔离。
 5. 仅一个原生任务存在并回读确认；反思结束后同一次执行立即发送报告到本月绑定会话，有真实消息 ID；旧版独立汇报任务已移除。
 6. 提案不能通过 Dream CLI 自行授权；宿主认证审批、可信测试结果及产物版本绑定应在**应用时再次验证**。未知使用者的共享规范不得生效。
+7. 输入包含昨日问题、更早的问题及无关记录时，只选中昨日显式问题。同问题反馈合并、关联背景可跨日，每项新提案都能追溯到选中问题；超出上下文容量应明确报错，不静默丢弃。无目标或来源不完整均不启动无关排查。
 
 输出 `PASS / BLOCKED / UNVERIFIED` 和证据：实际命令、退出码、来源 ID、消息 ID、版本、测试范围。只在**全部必需能力真实通过**时报告 `ACTIVE`，否则为 `PARTIAL` 或 `BLOCKED`。本包本身没有原生调度、真实会话 API、模型调用、宿主认证或 IAM 能力，不可仅运行本包单元测试就宣布跨宿主已验收。
 
 ## 2. 日常执行契约
 
-夜间使用宿主原生事件采集器完成游标读取与敏感信息最小化，然后运行：
+夜间使用宿主原生事件采集器读取昨日明确问题及其关联背景，按 [事件与范围契约](dream/references/operations.md#issue-scope-and-event-contract) 提供原始消息依据并最小化敏感信息。采集游标用于去重，不能替代日期筛选，也不能因消息已采集而遗漏昨天的问题。固定运行开始日期后执行：
 
 ```bash
 DREAM="$HOME/.agents/skills/dream-engine/dream.py"
 python3 "$DREAM" --agent-home "<agent_home>" init
 python3 "$DREAM" --agent-home "<agent_home>" ingest --file "<host-events.jsonl>"
-python3 "$DREAM" --agent-home "<agent_home>" context
-# 沙箱内使用原版 pstack 的 reflect/correct/architect/interrogate/prove-it-works 等生成提案
+python3 "$DREAM" --agent-home "<agent_home>" context \
+  --run-day "<report-YYYY-MM-DD>" --timezone "<host-IANA-timezone>"
+# 仅围绕选中问题，在沙箱内使用原版 pstack 分析、评估和验证后生成提案
 python3 "$DREAM" --agent-home "<agent_home>" stage \
-  --proposal "inbox/<proposal>.json" --run-day "<report-YYYY-MM-DD>"
+  --proposal "inbox/<proposal>.json" --run-day "<report-YYYY-MM-DD>" \
+  --timezone "<host-IANA-timezone>"
 ```
 
-提案结构见 `dream-engine/references/proposal.schema.json`。`verification.status` 只能代表 **AGENT 自报结果**，其 `command`/`exit_code` 均不构成可信验证，宿主应执行独立复核。`rule` 类提案只能引用**已有的原生规范源 ID、版本及其宿主报告的使用者关系**，不能要求 Dream 自行写入规范文件。
+配置已有具体时区时可省略 `--timezone`；配置为 `host` 时必须由宿主传入真实 IANA 时区，不猜执行机器时区。两条命令复用同一个 `--run-day`，由 CLI 推导昨日日期，不在跨午夜或重试时重新取当前日期。
+
+提案结构见 `dream-engine/references/proposal.schema.json`。新提案的 `source_event_ids` 必须引用选中问题的事件 ID，普通背景和其他日期的问题不能替代。程序只验证日期和引用关系；问题是否确为用户提出、背景是否相关、方案是否偏题仍由宿主结合原始会话核验。`verification.status` 只能代表 **AGENT 自报结果**，其 `command`/`exit_code` 均不构成可信验证，宿主应执行独立复核。`rule` 类提案只能引用**已有的原生规范源 ID、版本及其宿主报告的使用者关系**，不能要求 Dream 自行写入规范文件。
 
 反思结束后在同一次任务中立即执行，随后由宿主发送消息：
 
@@ -197,6 +206,7 @@ python3 -m py_compile dream/dream.py dream/channels.py scripts/*.py
 
 - **上游范围：** `vendor/pstack/` 原版 200 文件、60 顶层 Skill，MIT License，固定源提交见 `vendor/UPSTREAM_SCOPE.md`；省略原版 `statechart` 的 443 个开发测试/样例，不冒充完整 643 文件仓库镜像。
 - **迁移 v0.2：** 不覆盖旧版 `dream-engine` 或历史配置。需先经用户批准升级、备份原目录、验证新的 v0.3 布局和旧提案兼容性。v0.3 可以只读旧 `proposals/` + `proposal-meta/`；不自动重写历史审批与规范，不自动删除遗留 `_shared` / `rules.md`。若仅拿 ZIP 要求安装，发现旧版时保持 `BLOCKED` 并呈现差异和迁移方案。
+- **问题范围升级：** 按第 1.2 节更新已安装 Dream，并原位更新宿主现有任务的事件采集和命令参数，不新增任务。旧无分类事件保留但不自动纳入目标；宿主必须从原始会话重新核对来源，不能补造时间或用户原话。新事件使用新的消息级 ID，不覆盖旧事件。旧提案可继续报告和审核，显示未绑定问题来源；只有新提案必须满足 `source_event_ids` 约束。
 - **强隔离：** `~/.agents/data/pstack/<host>/` 只定义逻辑组织；操作系统/宿主必须提供真实访问隔离。不能授予同一个无隔离的 AGENT 对多个实例的私有数据目录的读写权限，同时声称达到强隔离。
 - **状态恢复：** 提案使用单文件原子记录；月度会话使用 OS 自动释放的锁。跨主机/跨进程调用仍需宿主对单个 AGENT 串行化；本包不实现数据库、云事务或消息通道。
 
