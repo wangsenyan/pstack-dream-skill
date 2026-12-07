@@ -9,7 +9,7 @@ Installation procedure is defined **only** by bundle `README.md` section 1. Defa
 | `find_effective_rules` | Original rule `source_id`, immutable source version, actual consumer AGENT IDs, provenance | Same source + multiple consumers = shared; single = private; unknown = blocked for edits; no scanning other agents' private data |
 | `invoke_pstack` | Original skill discovery and invocation; relative docs resolvable | Keep upstream unmodified, verify actual skill-loader behavior |
 | `run_isolated` | Isolated workspace, real commands, exit codes, immutable artifact digests | OS/sandbox/IAM prevents reading other AGENT data or writing formal projects |
-| `native_scheduler` | Read/create stable nightly and morning jobs, return actual IDs | 00:00 / 07:00 in host's local timezone; avoid duplicate jobs |
+| `native_scheduler` | Read/update one stable daily job, return its actual ID | Trigger at config.schedule.dream_at in host local timezone; reflection → report → delivery in the same run, with no separate report timer |
 | `native_session` | Current active ID; new month session ID; send message with delivery ID | First month bind active, next months create new; verify ownership, deduplicate by report digest |
 | `authenticated_review` | Actual human principal, decision, proposal digest and version, immutable receipt | Agent messages, `--actor`, CLI files and self-attestations alone are not approval |
 | `independent_verify` | Independent test/observation records with provenance | Do not trust the proposal's `verification.status` as authorization |

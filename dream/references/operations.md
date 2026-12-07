@@ -37,4 +37,4 @@ python3 "$HOME/.agents/skills/dream-engine/channels.py" --agent-home "<agent_hom
 python3 "$HOME/.agents/skills/dream-engine/channels.py" --agent-home "<agent_home>" bind --source host-created --month "<YYYY-MM>" --session-id "<host-session-id>"
 ```
 
-The host sends the report and records real message ID with idempotency key `{agent_id}:{report_day}:{report_sha256}`. Native schedules and session sending are not implemented inside Dream.
+Immediately after reflection ends, the same native scheduled run generates and sends the report using the host-local run-start date, then records the real message ID with idempotency key `{agent_id}:{report_day}:{report_sha256}`. Native schedules and session sending are not implemented inside Dream.

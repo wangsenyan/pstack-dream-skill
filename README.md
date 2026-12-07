@@ -1,6 +1,6 @@
 # pstack Dream Skill · v0.3.0
 
-整合 **原版 pstack**（固定上游版本，保留源码）与跨 AGENT 可复用的每日反思机制。每天 **00:00** 使用宿主原生 Scheduler 启动做梦，**07:00** 向该 AGENT 的当月专用会话汇报；用户通过宿主既有的认证机制逐项审批。未经验证和审批不得改动正式项目或规范。
+整合 **原版 pstack**（固定上游版本，保留源码）与跨 AGENT 可复用的每日反思机制。每天按 `schedule.dream_at`（默认 **05:00**）使用宿主原生 Scheduler 启动做梦，**反思结束后立即在同一次任务中**向该 AGENT 的当月专用会话汇报；用户通过宿主既有的认证机制逐项审批。未经验证和审批不得改动正式项目或规范。
 
 **唯一安装入口是本 README 第 1 节。** 把 ZIP 交给 AGENT，只需说：**“阅读 README.md，按安装与启用章节完成安装和验收。”** 不要要求用户再次口头指定本包已有的默认值。
 
@@ -14,7 +14,7 @@
 |---|---|---|
 | Skill 目录 | `~/.agents/skills` | 安装器：已安装则校验复用，绝不覆盖 |
 | 私有运行目录 | `~/.agents/data/pstack/{host}/` | Dream 记录数据；同宿主多实例使用 `instances/{instance}` |
-| 00:00 / 07:00 | 每天夜间反思 / 早晨汇报 | **宿主原生 Scheduler**，两项独立任务 |
+| 调度 | 每天 05:00 反思，结束后立即汇报 | **宿主原生 Scheduler**，仅一个任务 |
 | 时区 | 宿主本地时区 | 宿主提供可信时区信息 |
 | 会话通道 | 首次绑定当前活动会话、每自然月一条 | 宿主负责会话创建与消息发送，Dream 仅登记 ID |
 | 规范 | AGENT 原生规范机制 | 不建立第二套共享或私有规范体系 |
@@ -64,18 +64,19 @@ python3 scripts/setup.py --host-id "<trusted-host-id>" \
 
 Dream 只提交规范原位修改提案；共享源在正式改动前需要检查受影响的使用者，未知使用关系则阻断变更。Dream 不读取其他 AGENT 的任务、聊天或私有文件来查证使用关系。不添加任何自建规则目录、发布命令或规范版本中心。
 
-### 1.5 复用宿主 Scheduler，注册两个稳定任务
+### 1.5 复用宿主 Scheduler，注册一个稳定任务
 
 通过**宿主已有 Scheduler** 查询或注册以下任务，使用稳定键避免重装时重复创建：
 
 | 原生任务键（示意） | 时间 | 执行内容 |
 |---|---|---|
-| `pstack-dream:{agent_id}:nightly` | 每天 00:00 | 宿主读取本 AGENT 新增工作记录 → 调用原版 pstack → 本 AGENT 沙箱实验 → 提案入账 |
-| `pstack-dream:{agent_id}:morning` | 每天 07:00 | 读取当日提案 → 生成稳定晨报 → 解析当月会话 → 宿主投递并记录实际消息 ID |
+| `pstack-dream:{agent_id}:nightly` | 每天按 `schedule.dream_at` | 宿主读取本 AGENT 新增工作记录 → 调用原版 pstack → 本 AGENT 沙箱实验 → 提案入账 → 立即生成报告 → 解析当月会话 → 宿主投递并记录实际消息 ID |
 
-宿主根据时区计算午夜对应的**汇报日期**。00:00 和 07:00 之间不需要常驻模型。调度器必须回读实际任务 ID、启用状态、时间及时区。没有 Scheduler 则 `BLOCKED`，**不增加 cron、独立守护进程或第二套调度**。
+宿主以任务开始时的本地日期固定**汇报日期**，跨午夜时仍沿用该日期；投递通道按投递时的当前月份解析。`schedule.report_trigger` 固定为 `after-reflection`：反思结束后立即生成并发送报告，不等待固定钟点，不注册独立汇报任务。调度器必须回读唯一任务的实际 ID、启用状态、时间及时区。没有 Scheduler 则 `BLOCKED`，**不增加 cron、独立守护进程或第二套调度**。
 
-夜间工作仅使用本 AGENT 工作记录与其已有工具权限；实际模型推理、pstack 调用、沙箱和测试由宿主执行。达到预算或失败时保存真实结果，不虚构完成项。
+夜间工作仅使用本 AGENT 工作记录与其已有工具权限；实际模型推理、pstack 调用、沙箱和测试由宿主执行。达到预算或失败时保存真实结果，并在同一次任务的收尾阶段立即汇报已完成部分及失败原因，不虚构完成项。
+
+**旧双任务配置迁移：** 先保存现有配置和原生任务定义，确认没有旧任务正在运行。通过宿主原生 Scheduler 停用并移除本 AGENT 的 `pstack-dream:{agent_id}:morning`，将已有 `nightly` 原位更新为上表完整流程，保留现有 `dream_at` 与时区。然后在该 AGENT 的 `config.json` 中删除 `schedule.report_at`，设置 `schedule.report_trigger` 为 `after-reflection`，重新运行初始化。初始化遇到旧配置会明确报错并保留原文件，不静默迁移。回读确认该 AGENT 仅有一个任务，并验证反思结束后实际投递；任一步失败均不宣称迁移完成。
 
 ### 1.6 绑定并轮换月度会话
 
@@ -94,7 +95,7 @@ python3 "$HOME/.agents/skills/dream-engine/channels.py" \
   --source host-created --session-id "<host-verified-new-session-id>"
 ```
 
-首次绑定使用 `--source active`；非首次月份只允许 `host-created`。会话 ID 必须由宿主验证归属，不能使用标题、假 ID 或别的 AGENT 会话。早间投递由宿主完成；报文必须按 `{agent_id}:{report_day}:{report_sha256}` 进行幂等去重，记录真实消息 ID。通道创建/投递失败仅保存报告并标记 `BLOCKED`，不改用其他通道。
+首次绑定使用 `--source active`；非首次月份只允许 `host-created`。会话 ID 必须由宿主验证归属，不能使用标题、假 ID 或别的 AGENT 会话。反思结束后的即时投递由宿主完成；报文必须按 `{agent_id}:{report_day}:{report_sha256}` 进行幂等去重，记录真实消息 ID。通道创建/投递失败仅保存报告并标记 `BLOCKED`，不改用其他通道。
 
 ### 1.7 用真实证据验收，不以安装成功代替启用成功
 
@@ -104,7 +105,7 @@ python3 "$HOME/.agents/skills/dream-engine/channels.py" \
 2. 重复安装和初始化不覆盖已存在的有效文件，不重复注册定时任务。
 3. Dream 运行不创建公共/私有规范文件；规范发现使用宿主当前引用关系，修改前能列出所有已知受影响 AGENT。
 4. 不同 AGENT 的原始事件、实验、提案和通道记录隔离。**由实际 OS 用户、沙箱、容器或 IAM 测试跨 AGENT 读写被拒绝**；同一用户下的不同目录不能算强隔离。
-5. 00:00 与 07:00 原生任务真实存在并回读确认，晨报发送到本月绑定会话并有真实消息 ID。
+5. 仅一个原生任务存在并回读确认；反思结束后同一次执行立即发送报告到本月绑定会话，有真实消息 ID；旧版独立汇报任务已移除。
 6. 提案不能通过 Dream CLI 自行授权；宿主认证审批、可信测试结果及产物版本绑定应在**应用时再次验证**。未知使用者的共享规范不得生效。
 
 输出 `PASS / BLOCKED / UNVERIFIED` 和证据：实际命令、退出码、来源 ID、消息 ID、版本、测试范围。只在**全部必需能力真实通过**时报告 `ACTIVE`，否则为 `PARTIAL` 或 `BLOCKED`。本包本身没有原生调度、真实会话 API、模型调用、宿主认证或 IAM 能力，不可仅运行本包单元测试就宣布跨宿主已验收。
@@ -125,7 +126,7 @@ python3 "$DREAM" --agent-home "<agent_home>" stage \
 
 提案结构见 `dream-engine/references/proposal.schema.json`。`verification.status` 只能代表 **AGENT 自报结果**，其 `command`/`exit_code` 均不构成可信验证，宿主应执行独立复核。`rule` 类提案只能引用**已有的原生规范源 ID、版本及其宿主报告的使用者关系**，不能要求 Dream 自行写入规范文件。
 
-07:00 执行：
+反思结束后在同一次任务中立即执行，随后由宿主发送消息：
 
 ```bash
 python3 "$DREAM" --agent-home "<agent_home>" report \

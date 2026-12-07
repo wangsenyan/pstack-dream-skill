@@ -96,8 +96,9 @@ class SetupTest(unittest.TestCase):
     def test_fresh_setup_never_creates_rules_and_is_idempotent(self):
         first = self.setup_host('codex', 'session-dec')
         self.assertEqual(first['activation'], 'PARTIAL')
-        self.assertEqual(first['scheduler']['dream_at'], '00:00')
-        self.assertEqual(first['scheduler']['report_at'], '07:00')
+        self.assertEqual(first['scheduler']['dream_at'], '05:00')
+        self.assertEqual(first['scheduler']['report_trigger'], 'after-reflection')
+        self.assertNotIn('report_at', first['scheduler'])
         second = self.setup_host('codex', 'session-dec')
         self.assertEqual(second['status'], 'reused')
         home = self.data / 'codex'
@@ -151,6 +152,28 @@ class SetupTest(unittest.TestCase):
         cp = self.call(SETUP, '--host-id', 'doubao', '--data-root', self.data, '--skills-dir', self.skills)
         self.assertNotEqual(cp.returncode, 0)
         self.assertEqual((home / 'config.json').read_text(), original)
+
+    def test_legacy_schedule_requires_migration_without_overwrite(self):
+        self.setup_host('legacy-schedule')
+        home = self.data / 'legacy-schedule'
+        path = home / 'config.json'
+        cfg = json.loads(path.read_text())
+        del cfg['schedule']['report_trigger']
+        cfg['schedule']['report_at'] = '07:00'
+        cfg['schedule']['dream_at'] = '02:30'
+        path.write_text(json.dumps(cfg))
+        before = path.read_bytes()
+        result = self.call(SETUP, '--host-id', 'legacy-schedule',
+                           '--data-root', self.data, '--skills-dir', self.skills)
+        self.assertEqual(result.returncode, 2)
+        self.assertIn('Legacy schedule', result.stderr)
+        self.assertEqual(path.read_bytes(), before)
+        del cfg['schedule']['report_at']
+        cfg['schedule']['report_trigger'] = 'after-reflection'
+        path.write_text(json.dumps(cfg))
+        migrated = self.setup_host('legacy-schedule')
+        self.assertEqual(migrated['scheduler']['dream_at'], '02:30')
+        self.assertEqual(migrated['scheduler']['report_trigger'], 'after-reflection')
 
     def test_unbound_session_is_not_faked(self):
         status = self.setup_host('doubao2')

@@ -62,6 +62,9 @@ def main():
                 or Path(cfg['runtime']['agent_home']).expanduser().resolve() != home
                 or Path(cfg['runtime']['data_root']).expanduser().resolve() != data_root):
                 raise ValueError('Existing config incompatible: preserve and review upgrade, no overwrite')
+            if ('report_at' in cfg.get('schedule', {})
+                or cfg.get('schedule', {}).get('report_trigger') != 'after-reflection'):
+                raise ValueError('Legacy schedule: migrate to one native job and report_trigger=after-reflection per README section 1.5; config preserved')
             status = 'reused'
         else:
             cfg = defaults
@@ -82,10 +85,10 @@ def main():
                           'channel': channel, 'rules_created': False,
                           'scheduler': {'provider': 'host-native', 'registered': False,
                                         'dream_at': cfg['schedule']['dream_at'],
-                                        'report_at': cfg['schedule']['report_at'],
+                                        'report_trigger': cfg['schedule']['report_trigger'],
                                         'timezone': cfg['schedule']['timezone']},
                           'activation': 'PARTIAL',
-                          'required_host_checks': ['native schedule IDs and trigger verification',
+                          'required_host_checks': ['single native schedule ID and reflection-to-delivery verification',
                                                    'native rule source discovery',
                                                    'real event collection and isolation',
                                                    'pstack invocation in native sandbox',
